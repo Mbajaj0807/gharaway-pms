@@ -8,6 +8,10 @@ const LABEL: Record<string, string> = {
   "reservation.updated": "Booking changed",
   "reservation.cancelled": "Booking cancelled",
   "repull.ping": "Connection test",
+  "whatsapp.sent": "WhatsApp sent",
+  "whatsapp.delivered": "WhatsApp delivered",
+  "whatsapp.read": "WhatsApp read",
+  "whatsapp.failed": "WhatsApp not delivered",
 };
 const RESULT: Record<string, [string, string]> = {
   working: ["warn", "Working…"],
@@ -17,10 +21,10 @@ const RESULT: Record<string, [string, string]> = {
   refused: ["bad", "Refused"],
 };
 
-/** Every event Repull sent and what the app did with it. */
+/** Every event Repull and WhatsApp sent, and what the app did with it. */
 export default function WebhookLog() {
   const { data, error, reload } = useApi("/webhook-log");
-  const [tab, setTab] = useState<"events" | "refused">("events");
+  const [tab, setTab] = useState<"events" | "whatsapp" | "refused">("events");
 
   useEffect(() => {
     const t = window.setInterval(() => document.visibilityState === "visible" && void reload(), 10_000);
@@ -29,13 +33,15 @@ export default function WebhookLog() {
 
   if (!data) return <Loading error={error} />;
   const refused = data.entries.filter((e: Json) => e.result === "refused");
-  const events = data.entries.filter((e: Json) => e.result !== "refused");
-  const shown = tab === "events" ? events : refused;
+  const isWhatsApp = (e: Json) => Boolean(e.event_type?.startsWith("whatsapp."));
+  const whatsapp = data.entries.filter((e: Json) => e.result !== "refused" && isWhatsApp(e));
+  const events = data.entries.filter((e: Json) => e.result !== "refused" && !isWhatsApp(e));
+  const shown = { events, whatsapp, refused }[tab];
   return (
     <>
       <header className="page-head">
         <div>
-          <div className="sub">What Repull sent, and what the app did with it · refreshes by itself</div>
+          <div className="sub">What Repull and WhatsApp sent, and what the app did with it · refreshes by itself</div>
           <h1>Webhook log</h1>
         </div>
       </header>
@@ -43,7 +49,7 @@ export default function WebhookLog() {
       {error && <div className="error" role="alert">Couldn't refresh: {error}</div>}
 
       <div className="tabs" role="tablist">
-        {([["events", "Events", events], ["refused", "Refused", refused]] as const).map(([key, label, list]) => (
+        {([["events", "Bookings", events], ["whatsapp", "WhatsApp", whatsapp], ["refused", "Refused", refused]] as const).map(([key, label, list]) => (
           <button key={key} role="tab" aria-selected={tab === key} className={`tab${tab === key ? " active" : ""}`} onClick={() => setTab(key)}>
             {label} <span className="num">{list.length}</span>
           </button>
@@ -51,10 +57,10 @@ export default function WebhookLog() {
       </div>
 
       <section className="card" style={{ overflow: "hidden" }}>
-        {shown.length === 0 && <div className="empty">{tab === "events" ? "Nothing yet. A new booking will show up here within seconds." : "No refused requests."}</div>}
+        {shown.length === 0 && <div className="empty">{{ events: "Nothing yet. A new booking will show up here within seconds.", whatsapp: "Nothing yet. Delivered and read updates show up here.", refused: "No refused requests." }[tab]}</div>}
         {shown.map((e: Json) => <Entry key={e.id} entry={e} />)}
       </section>
-      <div className="footnote">Refused requests weren't signed by Repull. They are usually internet bots, and the app ignores them.</div>
+      <div className="footnote">Refused requests weren't signed by Repull or Meta. They are usually internet bots, and the app ignores them.</div>
     </>
   );
 }

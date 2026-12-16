@@ -31,7 +31,7 @@ db.exec(`
     error       TEXT
   );
 
-  -- Every request to the Repull webhook address, refused ones too, and what the app did with it.
+  -- Every Repull event and WhatsApp delivery update, refused requests too, and what the app did with it.
   CREATE TABLE IF NOT EXISTS webhook_log (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     received_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
