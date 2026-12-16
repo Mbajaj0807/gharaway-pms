@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useApi } from "./api";
+import BlockListings from "./BlockListings";
 import Analytics from "./pages/Analytics";
 import Booking from "./pages/Booking";
 import Calendar from "./pages/Calendar";
@@ -40,9 +41,28 @@ function useTheme(): [Theme, () => void] {
   return [theme, () => setTheme((t) => (t === "dark" ? "light" : "dark"))];
 }
 
+/** The phone menu: closes on Escape, a tap outside it, or any link in it. */
+function useMenu() {
+  const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const down = (e: PointerEvent) => !bar.current?.contains(e.target as Node) && setOpen(false);
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointerdown", down);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("pointerdown", down);
+    };
+  }, [open]);
+  return { open, setOpen, bar };
+}
+
 export default function App() {
   const route = useRoute();
   const [theme, toggleTheme] = useTheme();
+  const menu = useMenu();
   const [path, query = ""] = route.split("?");
   const parts = path.split("/").filter(Boolean);
   const { data: listings } = useApi<Array<{ id: string; short_name: string; name: string; color: string }>>("/listings");
@@ -68,8 +88,11 @@ export default function App() {
   const live = status?.repull?.lastWebhook;
   return (
     <div className="app">
-      <nav className="sidebar" aria-label="Main">
+      <nav className="sidebar" aria-label="Main" ref={menu.bar}>
         <div className="brand">
+          <button className="menu-btn" onClick={() => menu.setOpen(!menu.open)} aria-expanded={menu.open} aria-controls="main-menu" aria-label={menu.open ? "Close menu" : "Open menu"}>
+            {menu.open ? Icon.close : Icon.menu}
+          </button>
           <span className="brand-icon">{Icon.home}</span>
           Gharaway PMS
           <button
@@ -81,24 +104,27 @@ export default function App() {
             {theme === "dark" ? Icon.sun : Icon.moon}
           </button>
         </div>
-        {nav("#/", "Dashboard", Icon.grid, !parts[0])}
-        {nav("#/reservations", "Reservations", Icon.cal, parts[0] === "reservations")}
-        {nav("#/calendar", "Calendar & pricing", Icon.tag, parts[0] === "calendar")}
-        {nav("#/analytics", "Analytics", Icon.chart, parts[0] === "analytics")}
-        {nav("#/settings", "Settings", Icon.sliders, parts[0] === "settings")}
+        <BlockListings />
+        <div id="main-menu" className={`menu${menu.open ? " open" : ""}`} onClick={(e) => (e.target as Element).closest("a") && menu.setOpen(false)}>
+          {nav("#/", "Dashboard", Icon.grid, !parts[0])}
+          {nav("#/reservations", "Reservations", Icon.cal, parts[0] === "reservations")}
+          {nav("#/calendar", "Calendar & pricing", Icon.tag, parts[0] === "calendar")}
+          {nav("#/analytics", "Analytics", Icon.chart, parts[0] === "analytics")}
+          {nav("#/settings", "Settings", Icon.sliders, parts[0] === "settings")}
 
-        <div className="side-label">Listings</div>
-        {(listings ?? []).map((l) => (
-          <a key={l.id} className="nav listing-link" href={`#/reservations?listing=${l.id}`} title={l.name}>
-            <span className="dot" style={{ color: l.color }} />
-            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.short_name || l.name}</span>
+          <div className="side-label">Listings</div>
+          {(listings ?? []).map((l) => (
+            <a key={l.id} className="nav listing-link" href={`#/reservations?listing=${l.id}`} title={l.name}>
+              <span className="dot" style={{ color: l.color }} />
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.short_name || l.name}</span>
+            </a>
+          ))}
+
+          <a className="side-foot" href="#/webhooks" title="Open the webhook log">
+            <span className="dot" style={{ color: live ? "var(--ok)" : "var(--warn)" }} />
+            {live ? "Repull · webhooks live" : "Repull · no webhooks yet"}
           </a>
-        ))}
-
-        <a className="side-foot" href="#/webhooks" title="Open the webhook log">
-          <span className="dot" style={{ color: live ? "var(--ok)" : "var(--warn)" }} />
-          {live ? "Repull · webhooks live" : "Repull · no webhooks yet"}
-        </a>
+        </div>
       </nav>
       <main className="main">{page}</main>
     </div>

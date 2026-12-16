@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { api, useApi, type Json } from "../api";
+import { api, useApi, useReloadOnCalendarChange, type Json } from "../api";
 import { dateRange, inr, longDate, pct, periodLabel, time12, weekdayDay } from "../format";
 import { Delta, Icon, ListingName, Loading, MessageDots, Sparkline, useToast } from "../ui";
 
 export default function Dashboard() {
   const { data, error, reload } = useApi("/dashboard");
+  useReloadOnCalendarChange(reload);
   const toast = useToast();
   const [syncing, setSyncing] = useState(false);
 
