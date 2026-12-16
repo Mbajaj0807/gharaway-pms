@@ -11,6 +11,7 @@ import { KINDS, TEMPLATE_VARIABLES, buildParams, messageSettings, renderBody, sa
 import { backfill, dailyCheck, getReservation, syncAvailability } from "./repull/sync.js";
 import { addDays, localDate } from "./time.js";
 import { MAX_VIDEO_BYTES, VideoError, checkinVideo, checkinVideoView, removeCheckinVideo, saveCheckinVideo } from "./video.js";
+import { webhookLog, webhookPayload } from "./webhook-log.js";
 import { normalisePhone, whatsappMode } from "./whatsapp/client.js";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -393,6 +394,18 @@ api.get("/status", (_req, res) => {
     automationSince: getSetting("automation_since", null),
     counts: db.prepare(`SELECT (SELECT COUNT(*) FROM listings) AS listings, (SELECT COUNT(*) FROM reservations) AS reservations`).get(),
   });
+});
+
+// ---------------- webhook log ----------------
+
+api.get("/webhook-log", (_req, res) => {
+  res.json({ ready: Boolean(config.repull.webhookSecret), entries: webhookLog() });
+});
+
+api.get("/webhook-log/:id/payload", (req, res) => {
+  const payload = webhookPayload(Number(req.params.id));
+  if (payload === undefined) return void res.status(404).json({ error: "nothing stored for this event" });
+  res.json(payload);
 });
 
 // ---------------- manual sync ----------------

@@ -140,9 +140,15 @@ export async function fetchReservation(id: string, purpose: string): Promise<Jso
 
 // ---------------- webhook processing ----------------
 
+function describe(r: Json): string {
+  const l = db.prepare(`SELECT COALESCE(short_name, name) AS name FROM listings WHERE id = ?`).get(r.listing_id) as { name: string } | undefined;
+  return `${l?.name ?? `unknown listing ${r.listing_id}`}, ${r.check_in} to ${r.check_out}, ${r.status}`;
+}
+
 const MONEY_OR_DATE = ["checkinDate", "checkoutDate", "checkIn", "checkOut", "totalPrice", "listingId"];
 
-export async function processRepullEvent(event: Json): Promise<void> {
+/** `note` gets each step in words, for the webhook log. */
+export async function processRepullEvent(event: Json, note: (text: string, ok?: boolean) => void = () => {}): Promise<void> {
   const type: string = event.event ?? event.type;
   const data = event.data ?? {};
   const obj = data.object ?? data;
@@ -152,18 +158,23 @@ export async function processRepullEvent(event: Json): Promise<void> {
 
     if (type === "reservation.created") {
       const r = upsertReservation(obj, { source: "webhook" });
+      note(`Saved the booking: ${describe(r)}`);
+      note(r.guest_phone ? "Guest phone number: included" : "Guest phone number: not included", Boolean(r.guest_phone));
       // Phone should arrive in the webhook; if not, look it up once.
       if (!r.guest_phone && !r.phone_lookup_done && r.status === "confirmed") {
         db.prepare(`UPDATE reservations SET phone_lookup_done = 1 WHERE id = ?`).run(id);
-        await fetchReservation(id, "webhook:phone-lookup");
+        const full = await fetchReservation(id, "webhook:phone-lookup");
+        note(full?.guest_phone ? "Looked the booking up in Repull: phone number found" : "Looked the booking up in Repull: still no phone number", Boolean(full?.guest_phone));
       }
     } else if (type === "reservation.updated") {
       const known = getReservation(id);
       const changed = Object.keys(data.previousAttributes ?? {});
-      upsertReservation({ ...obj }, { source: "webhook", raw: false });
+      const r = upsertReservation({ ...obj }, { source: "webhook", raw: false });
+      note(`Updated the booking: ${describe(r)}${changed.length ? `. Changed: ${changed.join(", ")}` : ""}`);
       // Partial payload: refresh money/guest details only when dates or price moved, or it's new to us.
       if (!known || !known.raw || changed.some((k) => MONEY_OR_DATE.includes(k))) {
         await fetchReservation(id, "webhook:updated-refresh");
+        note("Got the full booking from Repull");
       }
     } else if (type === "reservation.cancelled") {
       const known = getReservation(id);
@@ -176,6 +187,7 @@ export async function processRepullEvent(event: Json): Promise<void> {
       } else {
         upsertReservation({ ...obj, status: "cancelled" }, { source: "webhook", raw: false });
       }
+      note(`Marked as cancelled: ${describe(getReservation(id))}`);
     }
     markWebhookEvent(event.eventId, null);
   } catch (err) {

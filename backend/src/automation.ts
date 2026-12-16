@@ -45,7 +45,10 @@ export function automationView() {
 
 // ---------------- auto-block ----------------
 
-let running: Promise<void> | null = null;
+/** What a run did, in words, for the webhook log. */
+export interface BlockNote { ok: boolean; text: string }
+
+let running: Promise<BlockNote[]> | null = null;
 let again = false;
 let blockedUntil = 0;
 
@@ -54,27 +57,36 @@ let blockedUntil = 0;
  * closed whose booking is gone. Safe to call any time; does nothing when all is in order.
  * `fresh`: something just changed, so don't sit out an earlier failure's waiting time.
  */
-export function syncBlocks(fresh = false): Promise<void> {
+export function syncBlocks(fresh = false): Promise<BlockNote[]> {
   if (fresh) blockedUntil = 0;
   if (running) {
     again ||= fresh;
     return running;
   }
   running = (async () => {
+    const notes: BlockNote[] = [];
     do {
       again = false;
-      await syncBlocksOnce();
+      notes.push(...(await syncBlocksOnce()));
     } while (again);
+    return notes;
   })().finally(() => (running = null));
   return running;
 }
 
-async function syncBlocksOnce(): Promise<void> {
-  if (config.repull.writesDryRun || !automationSettings().autoBlock || Date.now() < blockedUntil) return;
+async function syncBlocksOnce(): Promise<BlockNote[]> {
+  if (config.repull.writesDryRun) return [{ ok: false, text: "Auto-block skipped: Airbnb changes are in dry run" }];
+  if (!automationSettings().autoBlock) return [{ ok: false, text: "Auto-block skipped: it is turned off" }];
+  if (Date.now() < blockedUntil) return [{ ok: false, text: "Auto-block is waiting to try again after a failure" }];
   let ok = true;
+  const notes: BlockNote[] = [];
+  const names = new Map((db.prepare(`SELECT id, COALESCE(short_name, name) AS name FROM listings`).all() as Array<{ id: string; name: string }>).map((l) => [String(l.id), l.name]));
+  const note = (id: string, verb: string, dates: string[], r: { ok: boolean; results: Array<{ error: string | null }> }) =>
+    notes.push({ ok: r.ok, text: `${names.get(id) ?? id}: ${r.ok ? verb : `could not be ${verb}`} on Airbnb for ${dates.join(", ")}${r.ok ? "" : ` - ${r.results[0]?.error}. Trying again in ${RETRY_MS / 60_000} minutes`}` });
   for (const [listingId, dates] of openWhileBooked()) {
     const r = await closeListingNights(listingId, dates);
     ok &&= r.ok;
+    note(listingId, "closed", dates, r);
     console.log(`[auto-block] ${listingId}: closed ${dates.length} night(s)${r.ok ? "" : ` FAILED ${r.results[0]?.error}`}`);
   }
 
@@ -86,10 +98,12 @@ async function syncBlocksOnce(): Promise<void> {
   for (const [listingId, dates] of free) {
     const r = await reopenListingNights(listingId, dates);
     ok &&= r.ok;
+    note(listingId, "reopened", dates, r);
     console.log(`[auto-block] ${listingId}: reopened ${dates.length} night(s)${r.ok ? "" : ` FAILED ${r.results[0]?.error}`}`);
   }
   db.prepare(`DELETE FROM auto_blocks WHERE date < ?`).run(today);
   if (!ok) blockedUntil = Date.now() + RETRY_MS;
+  return notes;
 }
 
 // ---------------- tonight's price ----------------

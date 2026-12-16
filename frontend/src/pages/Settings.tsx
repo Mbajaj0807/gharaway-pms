@@ -125,6 +125,7 @@ export default function Settings() {
           <div className="row">
             <button className="btn" disabled={!!busy} onClick={() => sync("daily", "Sync")}>{busy === "daily" ? "Syncing…" : "Sync bookings now"}</button>
             <button className="btn" disabled={!!busy} onClick={() => sync("availability", "Availability check")}>{busy === "availability" ? "Checking…" : "Check blocked nights"}</button>
+            <a className="btn" href="#/webhooks">Webhook log</a>
           </div>
         </section>
 

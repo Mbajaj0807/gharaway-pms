@@ -6,9 +6,10 @@ import Calendar from "./pages/Calendar";
 import Dashboard from "./pages/Dashboard";
 import Reservations from "./pages/Reservations";
 import Settings from "./pages/Settings";
+import WebhookLog from "./pages/WebhookLog";
 import { Icon } from "./ui";
 
-/** Hash routes: #/, #/reservations, #/reservations/:id, #/calendar, #/analytics, #/settings */
+/** Hash routes: #/, #/reservations, #/reservations/:id, #/calendar, #/analytics, #/settings, #/webhooks */
 function useRoute(): string {
   const get = () => window.location.hash.replace(/^#/, "") || "/";
   const [route, setRoute] = useState(get);
@@ -53,6 +54,7 @@ export default function App() {
   else if (parts[0] === "calendar") page = <Calendar />;
   else if (parts[0] === "analytics") page = <Analytics />;
   else if (parts[0] === "settings") page = <Settings />;
+  else if (parts[0] === "webhooks") page = <WebhookLog />;
   else page = <Dashboard />;
 
   const nav = (href: string, label: string, icon: ReactNode, active: boolean, count?: number) => (
@@ -93,10 +95,10 @@ export default function App() {
           </a>
         ))}
 
-        <div className="side-foot">
+        <a className="side-foot" href="#/webhooks" title="Open the webhook log">
           <span className="dot" style={{ color: live ? "var(--ok)" : "var(--warn)" }} />
           {live ? "Repull · webhooks live" : "Repull · no webhooks yet"}
-        </div>
+        </a>
       </nav>
       <main className="main">{page}</main>
     </div>
