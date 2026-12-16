@@ -24,6 +24,7 @@ const fake = http.createServer((req, res) => {
 await new Promise<void>((r) => fake.listen(0, "127.0.0.1", r));
 process.env.REPULL_BASE_URL = `http://127.0.0.1:${(fake.address() as AddressInfo).port}`;
 process.env.REPULL_WEBHOOK_SECRET = "whsec_test";
+process.env.WHATSAPP_APP_SECRET = "meta_test";
 process.env.REPULL_WRITES_DRY_RUN = "false";
 
 const { addTestListings } = await import("./test-env.js");
@@ -32,6 +33,7 @@ const { config } = await import("../src/config.js");
 const { db } = await import("../src/db.js");
 const { api } = await import("../src/api.js");
 const { receiveRepullWebhook } = await import("../src/repull/receive.js");
+const { receiveWhatsAppWebhook } = await import("../src/whatsapp/receive.js");
 const { closeInterrupted, logRefused, startEntry, webhookLog } = await import("../src/webhook-log.js");
 const { addDays, localDate } = await import("../src/time.js");
 if (!config.repull.baseUrl.startsWith("http://127.0.0.1")) throw new Error("not pointing at the fake server");
@@ -44,6 +46,7 @@ const check = (label: string, ok: boolean, detail: unknown = "") => {
 
 const app = express();
 app.post("/webhooks/repull", express.raw({ type: "*/*" }), receiveRepullWebhook);
+app.post("/webhooks/whatsapp", express.raw({ type: "*/*" }), receiveWhatsAppWebhook);
 app.use("/api", api);
 const server = app.listen(0);
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -94,6 +97,20 @@ try {
   startEntry("working", { id: "evt-5", type: "reservation.created" });
   closeInterrupted();
   check("an event cut off by a restart is flagged", webhookLog()[0].result === "failed" && said(webhookLog()[0], "restarted"), webhookLog()[0]);
+
+  // ---- WhatsApp updates ----
+  const whatsapp = async (statuses: object[], secret = "meta_test") => {
+    const body = JSON.stringify({ entry: [{ changes: [{ field: "messages", value: { statuses } }] }] });
+    return (await fetch(`${base}/webhooks/whatsapp`, { method: "POST", headers: { "X-Hub-Signature-256": `sha256=${createHmac("sha256", secret).update(body).digest("hex")}` }, body })).status;
+  };
+  db.prepare(`INSERT INTO messages (reservation_id, kind, status, wa_message_id) VALUES ('b4', 'confirmation', 'sent', 'wamid.1') ON CONFLICT(reservation_id, kind) DO UPDATE SET status = 'sent', wa_message_id = 'wamid.1'`).run();
+  const status = { id: "wamid.1", status: "delivered", timestamp: "1700000000", recipient_id: "15555550142" };
+  check("a delivery update is accepted and logged", (await whatsapp([status])) === 200 && webhookLog()[0].event_type === "whatsapp.delivered" && said(webhookLog()[0], "ending 0142: delivered"), webhookLog()[0]);
+  check("only the end of the number is logged", !JSON.stringify(webhookLog()[0]).includes("15555550142"));
+  check("and the booking's message is updated", (db.prepare(`SELECT status FROM messages WHERE wa_message_id = 'wamid.1'`).get() as { status: string }).status === "delivered");
+  await whatsapp([{ ...status, id: "wamid.2", status: "failed", errors: [{ code: 131026, title: "Message undeliverable" }] }]);
+  check("a failed message shows Meta's reason", webhookLog()[0].result === "failed" && said(webhookLog()[0], "131026: Message undeliverable"), webhookLog()[0]);
+  check("a forged update is refused and logged", (await whatsapp([{ ...status, status: "read" }], "wrong")) === 401 && webhookLog()[0].result === "refused" && said(webhookLog()[0], "WhatsApp: signature mismatch"));
 
   for (let i = 0; i < 250; i++) logRefused("junk");
   const n = (db.prepare(`SELECT COUNT(*) AS n FROM webhook_log WHERE result = 'refused'`).get() as { n: number }).n;

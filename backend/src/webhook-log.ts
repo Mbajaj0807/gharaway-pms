@@ -15,7 +15,7 @@ db.exec(`
 `);
 
 /** One entry per request. Each step is saved as it happens, so a crash still leaves a trail. */
-export function startEntry(result: WebhookResult, event?: { id: string; type: string }) {
+export function startEntry(result: WebhookResult, event?: { id: string | null; type: string }) {
   const id = Number(db.prepare(`INSERT INTO webhook_log (event_id, event_type, result) VALUES (?, ?, ?)`).run(event?.id ?? null, event?.type ?? null, result).lastInsertRowid);
   const steps: Step[] = [];
   return {
@@ -43,10 +43,11 @@ export function closeInterrupted(): void {
 }
 
 export function webhookLog() {
-  // Separate limits, so junk requests can't push real events off the page.
+  // Separate limits, so junk requests and WhatsApp updates can't push bookings off the page.
   const rows = db
     .prepare(
-      `SELECT * FROM (SELECT * FROM webhook_log WHERE result != 'refused' ORDER BY id DESC LIMIT 100)
+      `SELECT * FROM (SELECT * FROM webhook_log WHERE result != 'refused' AND event_type NOT LIKE 'whatsapp.%' ORDER BY id DESC LIMIT 100)
+       UNION ALL SELECT * FROM (SELECT * FROM webhook_log WHERE result != 'refused' AND event_type LIKE 'whatsapp.%' ORDER BY id DESC LIMIT 100)
        UNION ALL SELECT * FROM (SELECT * FROM webhook_log WHERE result = 'refused' ORDER BY id DESC LIMIT 50)
        ORDER BY received_at DESC, id DESC`,
     )
