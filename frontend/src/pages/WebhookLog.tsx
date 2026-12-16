@@ -11,6 +11,7 @@ const LABEL: Record<string, string> = {
   "whatsapp.sent": "WhatsApp sent",
   "whatsapp.delivered": "WhatsApp delivered",
   "whatsapp.read": "WhatsApp read",
+  "whatsapp.tap": "Guest asked for instructions",
   "whatsapp.failed": "WhatsApp not delivered",
 };
 const RESULT: Record<string, [string, string]> = {

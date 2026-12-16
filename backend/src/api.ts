@@ -6,7 +6,7 @@ import { config } from "./config.js";
 import { db, getSetting, repullCallsThisMonth } from "./db.js";
 import { discountsView, refreshDiscounts, setLengthOfStay, setPricing, setPromotion } from "./discounts.js";
 import { planMessages, rescheduleCheckouts } from "./messages/plan.js";
-import { WAITING_FOR_PHONE, sendCheckin, sendDueMessages, sendMessage } from "./messages/send.js";
+import { WAITING_FOR_PHONE, sendCheckin, sendDueMessages, sendInstructions, sendMessage } from "./messages/send.js";
 import { KINDS, TEMPLATE_VARIABLES, buildParams, messageSettings, renderBody, saveMessageSettings } from "./messages/templates.js";
 import { backfill, dailyCheck, getReservation, syncAvailability } from "./repull/sync.js";
 import { addDays, localDate } from "./time.js";
@@ -133,14 +133,13 @@ api.get("/reservations/:id", (req, res) => {
   const msgs = messagesFor([r.id]).get(r.id) ?? [];
   const settings = messageSettings();
   // Preview of each message with the booking's real values.
-  const previews = Object.fromEntries(
-    KINDS.map((k) => {
-      const m = msgs.find((x) => x.kind === "checkin");
-      return [k, renderBody(settings.templates[k].body, buildParams(k, r, { gate: m?.gate_code ?? "••••", door: m?.passcode ?? "••••" }))];
-    }),
-  );
+  const checkin = msgs.find((x) => x.kind === "checkin");
+  const codes = { gate: checkin?.gate_code ?? "••••", door: checkin?.passcode ?? "••••" };
+  const previews = Object.fromEntries(KINDS.map((k) => [k, renderBody(settings.templates[k].body, buildParams(k, r, codes))]));
+  const { button, reply } = settings.templates.checkin;
+  const checkinReply = { button, body: renderBody(reply ?? "", buildParams("checkin", r, codes)) };
   const lastGate = db.prepare(`SELECT gate_code FROM messages WHERE gate_code IS NOT NULL ORDER BY due_at DESC LIMIT 1`).get() as Row | undefined;
-  res.json({ ...shape(r, listing, msgs), hasCheckinVideo: checkinVideo() !== null, lastGateCode: lastGate?.gate_code ?? null, listing, previews, repullRevenue: r.repull_revenue });
+  res.json({ ...shape(r, listing, msgs), hasCheckinVideo: checkinVideo() !== null, lastGateCode: lastGate?.gate_code ?? null, listing, previews, checkinReply, repullRevenue: r.repull_revenue });
 });
 
 api.patch("/reservations/:id", (req, res) => {
@@ -173,6 +172,12 @@ api.post(
   "/messages/:id/retry",
   wrap(async (req, res) => {
     const id = Number(req.params.id);
+    const reply = db.prepare(`SELECT m.reply_status, m.reply_error, r.status FROM messages m JOIN reservations r ON r.id = m.reservation_id WHERE m.id = ?`).get(id) as Row | undefined;
+    if (reply?.reply_status === "failed") {
+      if (reply.status !== "confirmed") return void res.status(400).json({ error: "Booking is not confirmed" });
+      const m = await sendInstructions(id);
+      return void res.json({ ...m, status: m.reply_status, error: m.reply_error });
+    }
     db.prepare(`UPDATE messages SET status = 'scheduled', attempts = 0, due_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status IN ('failed', 'scheduled')`).run(id);
     res.json(await sendMessage(id));
   }),
@@ -213,6 +218,16 @@ api.get("/dashboard", (_req, res) => {
     )
     .all() as Row[];
 
+  // Has the button but not the codes: on the arrival day that guest could be standing at the door.
+  const noCodesYet = db
+    .prepare(
+      `SELECT m.id, m.reservation_id, m.reply_status, m.reply_error, r.guest_name, r.listing_id, r.check_in FROM messages m JOIN reservations r ON r.id = m.reservation_id
+       WHERE m.kind = 'checkin' AND r.status = 'confirmed' AND r.check_out > ? AND m.status IN ('sent', 'delivered', 'read')
+         AND (m.reply_status = 'failed' OR (m.reply_status IS NULL AND r.check_in <= ? AND COALESCE(m.error, '') NOT LIKE 'Dry run%'))
+       ORDER BY r.check_in`,
+    )
+    .all(today, today) as Row[];
+
   const tonight = automationSettings().tonight.enabled ? getSetting<{ date: string; status: string; detail: string | null } | null>("tonight_run", null) : null;
   const attention = [
     ...[...openWhileBooked()].map(([id, dates]) => ({
@@ -231,6 +246,14 @@ api.get("/dashboard", (_req, res) => {
       guest: r.guest_name,
       listing: ls.get(String(r.listing_id))?.short_name,
       text: r.check_in === today ? "Arrives today · door codes not sent" : `Arrives ${r.check_in} · door codes not sent`,
+    })),
+    ...noCodesYet.map((m) => ({
+      type: m.reply_status === "failed" ? "failed" : "not_tapped",
+      reservationId: m.reservation_id,
+      messageId: m.id,
+      guest: m.guest_name,
+      listing: ls.get(String(m.listing_id))?.short_name,
+      text: m.reply_status === "failed" ? `Door codes not sent · ${m.reply_error ?? "failed"}` : "Hasn't tapped “Get instructions” yet, so has no door codes",
     })),
     ...problems
       .filter((m) => m.kind !== "checkin" || !needCode.some((r) => r.id === m.reservation_id))

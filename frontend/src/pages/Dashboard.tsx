@@ -92,7 +92,7 @@ export default function Dashboard() {
           {data.attention.length === 0 && <div className="empty">Nothing needs you right now. Door codes, failed messages and missing numbers show up here.</div>}
           {data.attention.map((a: Json, i: number) => (
             <div className="list-row" key={i}>
-              <span className={`tl-icon ${a.type === "failed" ? "bad" : "warn"}`}>{a.type === "door_code" ? Icon.key : Icon.alert}</span>
+              <span className={`tl-icon ${a.type === "failed" ? "bad" : "warn"}`}>{a.type === "door_code" || a.type === "not_tapped" ? Icon.key : Icon.alert}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 500 }}>
                   {a.guest} <span className="muted" style={{ fontWeight: 400 }}>· {a.listing}</span>
@@ -100,6 +100,7 @@ export default function Dashboard() {
                 <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>{a.text}</div>
               </div>
               {a.type === "door_code" && <a className="btn small primary" href={`#/reservations/${a.reservationId}`}>Send door codes</a>}
+              {a.type === "not_tapped" && <a className="btn small" href={`#/reservations/${a.reservationId}`}>Open booking</a>}
               {a.type === "calendar" && <a className="btn small" href="#/calendar">Open calendar</a>}
               {a.type === "no_phone" && <a className="btn small" href={`#/reservations/${a.reservationId}`}>Add number</a>}
               {a.type === "failed" && (

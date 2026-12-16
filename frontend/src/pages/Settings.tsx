@@ -6,7 +6,7 @@ import CheckinVideo from "./CheckinVideo";
 
 const KINDS = [
   ["confirmation", "Booking confirmation", "Automatic, right after a new booking"],
-  ["checkin", "Check-in · door codes", "Sent by you from the booking page"],
+  ["checkin", "Check-in · door codes", "Sent by you from the booking page. The codes follow when the guest taps the button"],
   ["wifi", "Wi-Fi details", "Automatic, right after the door codes"],
   ["checkout", "Checkout reminder", "Automatic, on check-out day"],
 ] as const;
@@ -187,10 +187,12 @@ export default function Settings() {
                   </div>
                   <button className={`switch${t.enabled ? " on" : ""}`} role="switch" aria-checked={t.enabled} aria-label={`${label} enabled`} onClick={() => setT(kind, { enabled: !t.enabled })} />
                 </div>
-                <label className="field">
-                  Template name in Meta
-                  <input className="input num" value={t.name} onChange={(e) => setT(kind, { name: e.target.value })} />
-                </label>
+                {kind !== "wifi" && (
+                  <label className="field">
+                    Template name in Meta
+                    <input className="input num" value={t.name} onChange={(e) => setT(kind, { name: e.target.value })} />
+                  </label>
+                )}
                 {kind === "wifi" && (
                   <div className="cal-two">
                     <label className="field">
@@ -203,21 +205,35 @@ export default function Settings() {
                     </label>
                   </div>
                 )}
-                {kind === "checkin" && (
-                  <label className="field">
-                    Template name with the video
-                    <input className="input num" value={t.videoName ?? ""} onChange={(e) => setT(kind, { videoName: e.target.value })} />
-                    <span className="faint" style={{ fontSize: 12 }}>Same text, with a video header. Used when there is a check-in video.</span>
-                  </label>
-                )}
                 <label className="field">
-                  Body
+                  {kind === "checkin" ? "Message with the button" : "Body"}
                   <textarea className="textarea" rows={6} value={t.body} onChange={(e) => setT(kind, { body: e.target.value })} />
                 </label>
+                {kind === "checkin" && (
+                  <>
+                    <label className="field">
+                      Button
+                      <input className="input" maxLength={25} value={t.button ?? ""} onChange={(e) => setT(kind, { button: e.target.value })} />
+                    </label>
+                    <label className="field">
+                      Reply when the guest taps it
+                      <textarea className="textarea" rows={10} value={t.reply ?? ""} onChange={(e) => setT(kind, { reply: e.target.value })} />
+                      <span className="faint" style={{ fontSize: 12 }}>You can change this any time: it doesn't need Meta's approval. Sent with the check-in video when there is one.</span>
+                    </label>
+                  </>
+                )}
+                {kind === "wifi" && <div className="faint" style={{ fontSize: 12 }}>Sent as a reply, so it doesn't need Meta's approval.</div>}
                 <div className="faint" style={{ fontSize: 12 }}>{vars.map((v, i) => `{{${i + 1}}} ${v}`).join(" · ")}</div>
               </div>
               <div className="wa" style={{ alignSelf: "start" }}>
                 <div className="wa-bubble">{fill(t.body, vars)}</div>
+                {kind === "checkin" && (
+                  <>
+                    <div className="wa-button">↩ {t.button}</div>
+                    <div className="wa-note">When the guest taps it:</div>
+                    <div className="wa-bubble">{fill(t.reply ?? "", vars)}</div>
+                  </>
+                )}
               </div>
             </div>
           );

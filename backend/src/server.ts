@@ -4,6 +4,7 @@ import express from "express";
 import { api } from "./api.js";
 import { authRoutes, passwordSet, requireLogin } from "./auth.js";
 import { config, paths } from "./config.js";
+import { closeInterruptedReplies } from "./messages/send.js";
 import { receiveRepullWebhook } from "./repull/receive.js";
 import { startScheduler } from "./scheduler.js";
 import { closeInterrupted } from "./webhook-log.js";
@@ -55,5 +56,6 @@ app.listen(config.port, "127.0.0.1", () => {
   console.log(`Backend listening on http://localhost:${config.port}`);
   if (!passwordSet()) console.warn("No password yet. Run: npm run set-password");
   closeInterrupted();
+  closeInterruptedReplies();
   startScheduler();
 });

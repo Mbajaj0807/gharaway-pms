@@ -83,6 +83,14 @@ export const KIND_LABEL: Record<string, string> = {
 /** Visual state of one message row (or none). */
 export function messageState(m: Json | undefined): { tone: "ok" | "warn" | "bad" | "idle"; label: string; detail: string } {
   if (!m) return { tone: "idle", label: "Not scheduled", detail: "" };
+  // Check-in goes in two steps: the button first, the door codes once the guest taps it.
+  if (m.kind === "checkin" && m.reply_status) {
+    if (m.reply_status === "failed") return { tone: "bad", label: "Door codes not sent", detail: m.reply_error ?? "" };
+    const how: Record<string, string> = { sending: "Sending door codes…", sent: "Door codes sent", delivered: "Door codes delivered", read: "Door codes read" };
+    return { tone: m.reply_status === "sending" ? "warn" : "ok", label: how[m.reply_status] ?? m.reply_status, detail: [dateTime(m.reply_at), m.reply_error].filter(Boolean).join(" · ") };
+  }
+  if (m.kind === "checkin" && ["sent", "delivered", "read"].includes(m.status) && !m.error?.startsWith("Dry run"))
+    return { tone: "warn", label: "Waiting for the guest to tap the button", detail: `${m.status} ${dateTime(m.read_at ?? m.delivered_at ?? m.sent_at)}` };
   switch (m.status) {
     case "read":
       return { tone: "ok", label: "Read", detail: dateTime(m.read_at) };

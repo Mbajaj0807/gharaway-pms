@@ -1,12 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Request, Response } from "express";
 import { config } from "../config.js";
-import { applyWhatsAppStatus } from "../messages/send.js";
+import { applyWhatsAppStatus, handleTap } from "../messages/send.js";
 import { logRefused, startEntry } from "../webhook-log.js";
 
 const WORDS: Record<string, string> = { sent: "sent", delivered: "delivered", read: "read", failed: "not delivered" };
 
-/** WhatsApp delivery statuses: sent, delivered, read, failed. Guests' own messages are ignored. */
+/** Delivery statuses, and taps on the check-in button. Guests' own messages are ignored: they're in the WhatsApp Business app. */
 export function receiveWhatsAppWebhook(req: Request, res: Response): void {
   const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
   const refuse = (status: number, reason: string) => {
@@ -23,7 +23,8 @@ export function receiveWhatsAppWebhook(req: Request, res: Response): void {
   try {
     const body = JSON.parse(raw.toString("utf8"));
     for (const entry of body.entry ?? [])
-      for (const change of entry.changes ?? [])
+      for (const change of entry.changes ?? []) {
+        for (const g of change.value?.messages ?? []) if (g.type === "button" && g.button?.payload) void tapped(g);
         for (const s of change.value?.statuses ?? []) {
           const e = s.errors?.[0];
           const error = e ? `${e.code}: ${e.title ?? e.message}` : undefined;
@@ -34,7 +35,20 @@ export function receiveWhatsAppWebhook(req: Request, res: Response): void {
           applyWhatsAppStatus(s.id, s.status, s.timestamp, error);
           log.finish(ok ? "done" : "failed");
         }
+      }
   } catch (err) {
     console.error(`[whatsapp webhook] ${(err as Error).message}`);
   }
+}
+
+async function tapped(g: { id: string; from?: string; button: { payload: string } }): Promise<void> {
+  const log = startEntry("working", { id: null, type: "whatsapp.tap" });
+  let ok = true;
+  const note = (text: string, good = true) => {
+    ok &&= good;
+    log.note(text, good);
+  };
+  note(`Guest with number ending ${String(g.from ?? "").slice(-4) || "unknown"} tapped the check-in button`);
+  await handleTap(g.button.payload, g.id, note).catch((err) => note((err as Error).message, false));
+  log.finish(ok ? "done" : "failed");
 }
