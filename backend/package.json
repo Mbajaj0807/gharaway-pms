@@ -18,7 +18,8 @@
     "whatsapp": "tsx scripts/whatsapp.ts",
     "set-password": "tsx scripts/set-password.ts",
     "test:login": "tsx scripts/login-video-test.ts",
-    "test": "npm run test:smoke && npm run test:login && npm run test:calendar",
+    "test": "npm run test:smoke && npm run test:login && npm run test:calendar && npm run test:webhooks",
+    "test:webhooks": "tsx scripts/webhook-log-test.ts",
     "test:smoke": "tsx scripts/smoke-test.ts",
     "test:calendar": "tsx scripts/calendar-test.ts"
   },

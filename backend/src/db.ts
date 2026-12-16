@@ -31,6 +31,16 @@ db.exec(`
     error       TEXT
   );
 
+  -- Every request to the Repull webhook address, refused ones too, and what the app did with it.
+  CREATE TABLE IF NOT EXISTS webhook_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    received_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    event_id    TEXT,           -- joins repull_webhook_events for the payload; empty when refused
+    event_type  TEXT,
+    result      TEXT NOT NULL,  -- working | done | failed | duplicate | refused
+    steps       TEXT NOT NULL DEFAULT '[]'  -- JSON: [{ at, text, ok }]
+  );
+
   CREATE TABLE IF NOT EXISTS listings (
     id                   TEXT PRIMARY KEY,
     name                 TEXT NOT NULL,
