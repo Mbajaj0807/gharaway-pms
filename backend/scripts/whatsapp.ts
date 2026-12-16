@@ -6,7 +6,7 @@
  *   npm run whatsapp -- templates             send our text templates to Meta for approval
  */
 import { config } from "../src/config.js";
-import { KINDS, buildParams, messageSettings } from "../src/messages/templates.js";
+import { KINDS, messageSettings, templateParams } from "../src/messages/templates.js";
 import { normalisePhone } from "../src/whatsapp/client.js";
 import { askHidden } from "./prompt.js";
 
@@ -27,10 +27,8 @@ async function meta(method: string, path: string, body?: unknown): Promise<any> 
   return data;
 }
 
-// Examples for Meta's reviewers: never a real passcode or Wi-Fi password.
+// Examples for Meta's reviewers: never a real guest.
 const SAMPLE = { guest_first_name: "Asha", check_in: "2027-01-15", check_out: "2027-01-17", check_in_time: "12:00", check_out_time: "10:00" };
-const SAMPLE_CODES = { gate: "1234567890", door: "123456" };
-const SAMPLE_WIFI = { name: "HomeWifi", password: "example123" };
 
 async function listTemplates(): Promise<Array<{ name: string; language: string; status: string; category: string }>> {
   return (await meta("GET", `${businessAccountId}/message_templates?fields=name,language,status,category&limit=200`)).data ?? [];
@@ -43,7 +41,7 @@ async function check() {
   if (!numbers.some((x: any) => x.id === phoneNumberId)) throw new Error("WHATSAPP_PHONE_NUMBER_ID doesn't belong to WHATSAPP_BUSINESS_ACCOUNT_ID");
   const there = await listTemplates();
   const s = messageSettings();
-  for (const name of [...Object.values(s.templates).map((t) => t.name), s.templates.checkin.videoName]) {
+  for (const name of KINDS.filter((k) => k !== "wifi").map((k) => s.templates[k].name)) {
     const t = there.find((x) => x.name === name && x.language === s.language);
     console.log(`Template:  ${name}: ${t ? `${t.status} (${t.category})` : "not created yet"}`);
   }
@@ -76,6 +74,7 @@ async function templates() {
   const there = await listTemplates();
   let failed = false;
   for (const kind of KINDS) {
+    if (kind === "wifi") continue; // sent as a reply, which needs no template
     const t = s.templates[kind];
     const old = there.find((x) => x.name === t.name && x.language === s.language);
     if (old) {
@@ -87,7 +86,10 @@ async function templates() {
         name: t.name,
         language: s.language,
         category: "UTILITY",
-        components: [{ type: "BODY", text: t.body, example: { body_text: [buildParams(kind, SAMPLE, SAMPLE_CODES, SAMPLE_WIFI)] } }],
+        components: [
+          { type: "BODY", text: t.body, example: { body_text: [templateParams(kind, SAMPLE, t.body)] } },
+          ...(t.button ? [{ type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: t.button }] }] : []),
+        ],
       });
       console.log(`${t.name}: sent, ${r.status} (${r.category ?? "UTILITY"})`);
     } catch (err) {
@@ -95,7 +97,6 @@ async function templates() {
       console.error(`${t.name}: ${(err as Error).message}`);
     }
   }
-  console.log(`${s.templates.checkin.videoName}: create this one in WhatsApp Manager, because it needs your video as the sample.`);
   if (failed) process.exitCode = 1;
 }
 

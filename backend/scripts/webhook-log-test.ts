@@ -112,6 +112,21 @@ try {
   check("a failed message shows Meta's reason", webhookLog()[0].result === "failed" && said(webhookLog()[0], "131026: Message undeliverable"), webhookLog()[0]);
   check("a forged update is refused and logged", (await whatsapp([{ ...status, status: "read" }], "wrong")) === 401 && webhookLog()[0].result === "refused" && said(webhookLog()[0], "WhatsApp: signature mismatch"));
 
+  // ---- the check-in button, as Meta sends it ----
+  db.prepare(`INSERT INTO messages (reservation_id, kind, status, to_phone, gate_code, passcode) VALUES ('b4', 'checkin', 'read', '15555550142', '1111', '2222')`).run();
+  const msgId = (db.prepare(`SELECT id FROM messages WHERE reservation_id = 'b4' AND kind = 'checkin'`).get() as { id: number }).id;
+  const tapBody = JSON.stringify({ entry: [{ changes: [{ field: "messages", value: { messages: [
+    { from: "15555550142", id: "wamid.text", type: "text", text: { body: "hello" } },
+    { from: "15555550142", id: "wamid.tap", type: "button", context: { id: "wamid.x" }, button: { payload: `checkin:${msgId}`, text: "Get instructions" } },
+  ] } }] }] });
+  const before = webhookLog().length;
+  await fetch(`${base}/webhooks/whatsapp`, { method: "POST", headers: { "X-Hub-Signature-256": `sha256=${createHmac("sha256", "meta_test").update(tapBody).digest("hex")}` }, body: tapBody });
+  for (let i = 0; i < 100 && webhookLog().some((e) => e.result === "working"); i++) await new Promise((r) => setTimeout(r, 20));
+  const tapEntry = webhookLog()[0];
+  check("a tap is logged with what was sent", tapEntry.event_type === "whatsapp.tap" && tapEntry.result === "done" && said(tapEntry, "Sent the door codes"), tapEntry);
+  check("a guest's own message isn't logged", webhookLog().length === before + 1);
+  check("no door codes in the log", !/1111|2222/.test(JSON.stringify(tapEntry.steps)));
+
   for (let i = 0; i < 250; i++) logRefused("junk");
   const n = (db.prepare(`SELECT COUNT(*) AS n FROM webhook_log WHERE result = 'refused'`).get() as { n: number }).n;
   check("junk requests can't fill the disk or hide real events", n === 200 && webhookLog().some((e) => e.event_id === "evt-1"), n);

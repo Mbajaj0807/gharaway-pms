@@ -146,6 +146,13 @@ db.exec(`
     read_at        TEXT,
     with_video     INTEGER NOT NULL DEFAULT 0,
     gate_code      TEXT,  -- main gate passcode; passcode is the property door
+    -- Check-in only: the door codes go out as a reply, once the guest taps the button.
+    tap_id         TEXT,  -- WhatsApp id of the last tap handled, so a repeat does nothing
+    tapped_at      TEXT,
+    reply_status   TEXT,  -- sending | sent | delivered | read | failed
+    reply_wa_id    TEXT,
+    reply_at       TEXT,
+    reply_error    TEXT,
     created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     UNIQUE (reservation_id, kind)
   );
@@ -172,6 +179,7 @@ function addColumnIfMissing(table: string, column: string, ddl: string): void {
 addColumnIfMissing("repull_webhook_events", "error", "error TEXT");
 addColumnIfMissing("messages", "with_video", "with_video INTEGER NOT NULL DEFAULT 0");
 addColumnIfMissing("messages", "gate_code", "gate_code TEXT");
+for (const c of ["tap_id", "tapped_at", "reply_status", "reply_wa_id", "reply_at", "reply_error"]) addColumnIfMissing("messages", c, `${c} TEXT`);
 
 // SQLite can't change a CHECK, so older databases get the table rebuilt to allow 'wifi'.
 const messagesSql = (db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'messages'`).get() as { sql: string }).sql;
@@ -183,6 +191,7 @@ if (!messagesSql.includes("'wifi'")) {
 db.exec(`
   CREATE INDEX IF NOT EXISTS messages_due ON messages (status, due_at);
   CREATE INDEX IF NOT EXISTS messages_wa ON messages (wa_message_id);
+  CREATE INDEX IF NOT EXISTS messages_reply ON messages (reply_wa_id);
 `);
 
 // ---------- settings (JSON values) ----------

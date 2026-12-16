@@ -23,7 +23,7 @@ export default function Booking({ id }: { id: string }) {
       const m = await api(`/reservations/${id}/checkin`, { method: "POST", body: { gateCode: gate, passcode: code } });
       if (m.status === "failed") toast(`Not sent: ${m.error}`);
       else if (m.status === "scheduled") toast(m.error ?? "Queued");
-      else toast(m.error?.startsWith("Dry run") ? "Door codes sent (dry run: logged, not delivered)" : "Door codes sent on WhatsApp");
+      else toast(m.error?.startsWith("Dry run") ? "Button sent (dry run: logged, not delivered)" : "Button sent. The guest taps it to get the door codes");
       setGate("");
       setCode("");
       await reload();
@@ -84,11 +84,11 @@ export default function Booking({ id }: { id: string }) {
             {codeSent ? (
               <div className="notice">
                 {checkin.gate_code && <>Main gate <span className="num" style={{ color: "var(--text)" }}>{checkin.gate_code}#</span> and </>}
-                door <span className="num" style={{ color: "var(--text)" }}>{checkin.passcode}#</span> sent {dateTime(checkin.sent_at)} · {messageState(checkin).label}.
-                Typing new door codes below sends them again.
+                door <span className="num" style={{ color: "var(--text)" }}>{checkin.passcode}#</span> · {messageState(checkin).label}.
+                {!checkin.reply_status && " If they don't tap it before they arrive, send the codes yourself."} Typing new door codes below sends a new button.
               </div>
             ) : (
-              <div className="muted" style={{ fontSize: 13 }}>Type both door codes, without the #. The guest gets them on WhatsApp{r.hasCheckinVideo ? " with your check-in video" : ""}, followed by the Wi-Fi details.</div>
+              <div className="muted" style={{ fontSize: 13 }}>Type both door codes, without the #. The guest gets a WhatsApp message with a “{r.checkinReply.button}” button. When they tap it, the app sends the codes{r.hasCheckinVideo ? " with your check-in video" : ""} and the Wi-Fi details.</div>
             )}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "flex-end" }}>
               {([["Main gate (white door)", gate, setGate], ["Property (brown door)", code, setCode]] as const).map(([label, value, set]) => (
@@ -129,7 +129,7 @@ export default function Booking({ id }: { id: string }) {
               {(["confirmation", "checkin", "wifi", "checkout"] as const).map((k) => {
                 const m = r.messages?.[k];
                 const s = messageState(m);
-                const auto = k === "checkin" ? "Sent by you with the door codes" : k === "wifi" ? "Automatic, right after the door codes" : k === "confirmation" ? "Automatic, right after booking" : "Automatic, on check-out day";
+                const auto = k === "checkin" ? "Sent by you; the codes follow when the guest taps the button" : k === "wifi" ? "Automatic, right after the door codes" : k === "confirmation" ? "Automatic, right after booking" : "Automatic, on check-out day";
                 return (
                   <div
                     key={k}
@@ -148,7 +148,7 @@ export default function Booking({ id }: { id: string }) {
                         {!m && ` · ${auto}`}
                       </div>
                     </div>
-                    {m && (m.status === "failed" || (m.status === "scheduled" && m.error && r.phone)) && (
+                    {m && (m.status === "failed" || m.reply_status === "failed" || (m.status === "scheduled" && m.error && r.phone)) && (
                       <button
                         className="btn small"
                         onClick={(e) => {
@@ -171,10 +171,20 @@ export default function Booking({ id }: { id: string }) {
             </div>
             <div className="wa">
               <div className="wa-bubble">
-                {preview === "checkin" && (checkin?.sent_at ? checkin.with_video : r.hasCheckinVideo) ? <div className="wa-video">▶ Check-in video</div> : null}
                 {r.messages?.[preview]?.body ?? r.previews?.[preview]}
                 <div className="wa-meta">{r.messages?.[preview]?.sent_at ? dateTime(r.messages[preview].sent_at) : "not sent"}</div>
               </div>
+              {preview === "checkin" && (
+                <>
+                  <div className="wa-button">↩ {r.checkinReply.button}</div>
+                  <div className="wa-note">When the guest taps it:</div>
+                  <div className="wa-bubble">
+                    {(checkin?.reply_at ? checkin.with_video : r.hasCheckinVideo) ? <div className="wa-video">▶ Check-in video</div> : null}
+                    {r.checkinReply.body}
+                    <div className="wa-meta">{checkin?.reply_at ? dateTime(checkin.reply_at) : "not sent"}</div>
+                  </div>
+                </>
+              )}
             </div>
           </section>
         </div>

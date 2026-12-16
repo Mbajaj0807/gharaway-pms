@@ -9,8 +9,10 @@ export interface TemplateConfig {
   enabled: boolean;
   /** Preview text with {{1}}..{{n}}; must match the approved template body. */
   body: string;
-  /** Door code only: the same text approved with a video header, used when there is a check-in video. */
-  videoName?: string;
+  /** Check-in only: the button's text, exactly as approved. */
+  button?: string;
+  /** Check-in only: sent when the guest taps the button, with the video when there is one. Needs no approval. */
+  reply?: string;
 }
 
 export interface MessageSettings {
@@ -24,7 +26,11 @@ export interface MessageSettings {
   templates: Record<MessageKind, TemplateConfig>;
 }
 
-// Meta rejected the check-in and Wi-Fi texts as utility templates (INCORRECT_CATEGORY), with and without the words "passcode" and "password".
+/** A WhatsApp video caption holds 1,024 characters; this leaves room for the names, dates and codes. */
+const MAX_REPLY = 950;
+
+// Meta rejects door codes in a template (INCORRECT_CATEGORY), so the template only has a button. Once the guest
+// taps it they have written to us, and for 24 hours we can answer with any text: the codes, then the Wi-Fi.
 export const DEFAULT_SETTINGS: MessageSettings = {
   language: "en",
   checkoutSendTime: "09:00",
@@ -56,10 +62,17 @@ Your Hosts:
 Have a wonderful stay! 😊`,
     },
     checkin: {
-      name: "checkin_door_codes",
-      videoName: "checkin_door_codes_video",
+      name: "checkin_ready",
       enabled: true,
-      body: `Hi {{1}}! 😊 Welcome to GharAway!
+      body: `Hi {{1}}! 😊
+
+Your check-in instructions for your stay at GharAway from {{2}} to {{3}} are ready.
+
+Tap “Get instructions” below and we’ll send them to you right here. Please do this before you arrive.
+
+If you need any help, just reply to this message.`,
+      button: "Get instructions",
+      reply: `Hi {{1}}! 😊 Welcome to GharAway!
 
 Here are the check-in instructions for your stay from {{2}} to {{3}}:
 
@@ -125,6 +138,9 @@ const mergeTemplates = (base: MessageSettings["templates"], over?: Partial<Messa
 
 export function messageSettings(): MessageSettings {
   const saved = getSetting<Partial<MessageSettings>>("messages", {});
+  // Saved before the button existed: the old message text is now the reply.
+  const old = saved.templates?.checkin as (TemplateConfig & { videoName?: string }) | undefined;
+  if (old && !old.reply) saved.templates!.checkin = { ...DEFAULT_SETTINGS.templates.checkin, enabled: old.enabled, reply: old.body };
   return {
     ...DEFAULT_SETTINGS,
     ...saved,
@@ -143,6 +159,11 @@ export function saveMessageSettings(patch: Partial<MessageSettings>): MessageSet
   if (!/^\d{2}:\d{2}$/.test(next.checkoutSendTime)) throw new Error("checkoutSendTime must be HH:MM");
   for (const t of Object.values(next.templates))
     if (/^\s*\{\{\d+\}\}|\{\{\d+\}\}\s*$/.test(t.body)) throw new Error(`${t.name}: WhatsApp doesn't allow a message to start or end with a {{number}}`);
+  const { button = "", reply = "" } = next.templates.checkin;
+  if (!button.trim() || button.length > 25) throw new Error("The button needs 1 to 25 characters");
+  if (/\{\{[45]\}\}/.test(next.templates.checkin.body)) throw new Error("Door codes belong in the reply, not in the message with the button");
+  if (!reply.includes("{{4}}") || !reply.includes("{{5}}")) throw new Error("The check-in reply must include both door codes, {{4}} and {{5}}");
+  if (reply.length > MAX_REPLY) throw new Error(`The check-in reply can have up to ${MAX_REPLY} characters, so it fits with the video`);
   setSetting("messages", next);
   return next;
 }
@@ -160,6 +181,12 @@ const fmtTime = (t: string | null | undefined, fallback: string) => {
 };
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+/** Only the values the approved text uses: Meta refuses a template message with more. Never the door codes. */
+export function templateParams(kind: MessageKind, r: Row, body: string): string[] {
+  const used = Math.max(0, ...[...body.matchAll(/\{\{(\d+)\}\}/g)].map((x) => Number(x[1])));
+  return buildParams(kind, r).slice(0, used);
+}
 
 /** `#` is part of the approved text, so passcodes are stored without it. */
 export function buildParams(kind: MessageKind, r: Row, codes: { gate?: string | null; door?: string | null } = {}, wifi = messageSettings().wifi): string[] {

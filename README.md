@@ -35,10 +35,10 @@ Server setup: [deploy/DEPLOY.md](deploy/DEPLOY.md).
    (deploy it, or a tunnel such as cloudflared or ngrok), then register in Repull:
    - URL `https://<your-host>/webhooks/repull`, events `reservation.created`, `reservation.updated`, `reservation.cancelled`
    - paste the `whsec_` secret it returns into `REPULL_WEBHOOK_SECRET`
-5. WhatsApp (Meta Cloud API): create the templates with `npm run whatsapp -- templates`, plus `checkin_door_codes_video` (the check-in text with a video header), in WhatsApp Manager with the names and bodies on the
-   Settings page, fill `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`,
+5. WhatsApp (Meta Cloud API): create the templates with `npm run whatsapp -- templates` (names and texts are on the
+   Settings page), fill `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`,
    `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, point Meta's webhook at `https://<your-host>/webhooks/whatsapp`
-   (for delivered/read ticks), then set `WHATSAPP_DRY_RUN=false`.
+   (for delivered/read ticks and the check-in button), then set `WHATSAPP_DRY_RUN=false`.
 
 ## How it works
 
@@ -47,7 +47,7 @@ Server setup: [deploy/DEPLOY.md](deploy/DEPLOY.md).
 | New booking | `reservation.created` webhook: stored, confirmation sent at once, checkout message scheduled | 0 (1 only if the webhook has no phone) |
 | Changed booking | `reservation.updated`: merged; full booking fetched only if dates or price changed | 0–1 |
 | Cancelled booking | `reservation.cancelled`: pending messages cancelled | 0 |
-| Door code | You type it on the booking page; sent on WhatsApp right away | 0 |
+| Door codes | You type them on the booking page; the guest gets a button, and tapping it sends the codes, video and Wi-Fi | 0 |
 | Checkout + review | Check-out day at the time set in Settings (default 09:00) | 0 |
 | Daily check | 03:00, bookings changed since the last check (catches missed webhooks) | ~1 |
 | Blocked nights | Weekly, availability per listing for 180 days | 3 |
