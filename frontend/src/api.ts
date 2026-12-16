@@ -6,6 +6,17 @@ export type Json = any;
 /** Fired when the server says this device isn't logged in. */
 export const LOGGED_OUT = "logged-out";
 
+/** Fired after nights were blocked from outside the page that shows them. */
+export const CALENDAR_CHANGED = "calendar-changed";
+
+export function useReloadOnCalendarChange(reload: () => unknown): void {
+  useEffect(() => {
+    const on = () => void reload();
+    window.addEventListener(CALENDAR_CHANGED, on);
+    return () => window.removeEventListener(CALENDAR_CHANGED, on);
+  }, [reload]);
+}
+
 async function read<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && !res.url.endsWith("/api/login")) window.dispatchEvent(new Event(LOGGED_OUT));

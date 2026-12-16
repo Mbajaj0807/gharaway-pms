@@ -73,6 +73,7 @@ overrides Rollup with its WebAssembly build (`@rollup/wasm-node`).
 
 The Calendar & pricing page reads each listing's Airbnb calendar through Repull and can change nightly prices, minimum nights, open/blocked nights, length-of-stay discounts and Airbnb promotions.
 
+- **Block button:** blocks every listing, today or on chosen dates, after showing what will change. Booked nights are left alone. One Repull call.
 - **Auto-block:** a confirmed booking on one listing closes those nights on the others; a cancellation reopens only what the app closed.
 - **Tonight's price:** after a chosen time (9 pm), if tonight is unbooked, each listing's price for tonight changes to the one you set. Off until switched on.
 - Both only run while the backend is running.

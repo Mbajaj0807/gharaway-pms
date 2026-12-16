@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { api, useApi, type Json } from "../api";
+import { api, useApi, useReloadOnCalendarChange, type Json } from "../api";
 import { ago, dateTime, dayMonth, inr, longDate } from "../format";
 import { Icon, Loading, useToast } from "../ui";
 import Automation from "./Automation";
 import Discounts from "./Discounts";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const weekday = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
-const shiftMonth = (m: string, n: number) => {
+export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const weekday = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
+export const shiftMonth = (m: string, n: number) => {
   const d = new Date(`${m}-01T00:00:00Z`);
   d.setUTCMonth(d.getUTCMonth() + n);
   return d.toISOString().slice(0, 7);
 };
-const monthTitle = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+export const monthTitle = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 /** ["2026-12-01","2026-12-02","2026-12-05"] -> "1 Dec – 2 Dec, 5 Dec" */
 export function datesLabel(dates: string[], max = 4): string {
@@ -45,6 +45,7 @@ export default function Calendar() {
   const toast = useToast();
   const [month, setMonth] = useState<string | null>(null);
   const { data, error, reload } = useApi(month ? `/calendar?month=${month}` : "/calendar");
+  useReloadOnCalendarChange(reload);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [listingIds, setListingIds] = useState<string[] | null>(null);
   const [price, setPrice] = useState("");
