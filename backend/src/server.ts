@@ -67,7 +67,7 @@ app.use("/api", authRoutes, requireLogin, api);
 // Serve the built frontend (npm run build in ../frontend), if present.
 const dist = path.resolve(paths.root, "..", "frontend", "dist");
 if (existsSync(dist)) {
-  app.use(express.static(dist));
+  app.use(express.static(dist, { extensions: ["html"] })); // /privacy -> privacy.html
   app.get(/^\/(?!api|webhooks).*/, (_req, res) => res.sendFile(path.join(dist, "index.html")));
 }
 
