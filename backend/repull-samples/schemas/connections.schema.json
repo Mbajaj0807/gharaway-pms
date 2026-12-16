@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "connections (inferred from one live response)",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "externalAccountId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accessType": {
+            "type": "string"
+          },
+          "action": {
+            "type": "null"
+          },
+          "fixUrl": {
+            "type": "null"
+          },
+          "import": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "trigger": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "null"
+              },
+              "startedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "lastActivityAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "stages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "expected": {
+                      "type": "integer"
+                    },
+                    "done": {
+                      "type": "integer"
+                    },
+                    "failed": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "expected",
+                    "done",
+                    "failed"
+                  ]
+                }
+              },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "listings": {
+                    "type": "integer"
+                  },
+                  "messages": {
+                    "type": "integer"
+                  },
+                  "payments": {
+                    "type": "integer"
+                  },
+                  "conversations": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "listings",
+                  "messages",
+                  "payments",
+                  "conversations"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "trigger",
+              "outcome",
+              "reason",
+              "startedAt",
+              "lastActivityAt",
+              "completedAt",
+              "stages",
+              "counts"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "status",
+          "externalAccountId",
+          "createdAt",
+          "accessType",
+          "action",
+          "fixUrl",
+          "import"
+        ]
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "properties": {
+        "nextCursor": {
+          "type": "null"
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nextCursor",
+        "hasMore",
+        "total"
+      ]
+    }
+  },
+  "required": [
+    "data",
+    "pagination"
+  ]
+}

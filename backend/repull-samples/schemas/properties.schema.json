@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "properties (inferred from one live response)",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "publicName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "addressDetails": {
+            "type": "object",
+            "properties": {
+              "line1": {
+                "type": "string"
+              },
+              "line2": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "postalCode": {
+                "type": "string"
+              },
+              "countryCode": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line1",
+              "line2",
+              "city",
+              "state",
+              "postalCode",
+              "countryCode"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lifecycleStatus": {
+            "type": "string"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "externalAccountId": {
+                  "type": "string"
+                },
+                "connectionId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "provider",
+                "externalAccountId",
+                "connectionId"
+              ]
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "publicName",
+          "address",
+          "city",
+          "addressDetails",
+          "currency",
+          "status",
+          "lifecycleStatus",
+          "channels",
+          "accounts",
+          "updatedAt"
+        ]
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "properties": {
+        "nextCursor": {
+          "type": "null"
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nextCursor",
+        "hasMore",
+        "total"
+      ]
+    }
+  },
+  "required": [
+    "data",
+    "pagination"
+  ]
+}

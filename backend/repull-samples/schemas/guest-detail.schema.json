@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "guest-detail (inferred from one live response)",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "displayNameLong": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "country": {
+      "type": "null"
+    },
+    "phone": {
+      "type": "null"
+    },
+    "phoneType": {
+      "type": "null"
+    },
+    "email": {
+      "type": "null"
+    },
+    "totalReservations": {
+      "type": "integer"
+    },
+    "totalRevenue": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "isBlacklisted": {
+      "type": "boolean"
+    },
+    "blacklistedReason": {
+      "type": "null"
+    },
+    "riskLevel": {
+      "type": "string"
+    },
+    "verificationLevel": {
+      "type": "integer"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contacts": {
+      "type": "array"
+    },
+    "flags": {
+      "type": "array"
+    },
+    "notes": {
+      "type": "array"
+    },
+    "reservationsSummary": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "future": {
+          "type": "integer"
+        },
+        "past": {
+          "type": "integer"
+        },
+        "cancelled": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "future",
+        "past",
+        "cancelled"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "displayName",
+    "displayNameLong",
+    "language",
+    "country",
+    "phone",
+    "phoneType",
+    "email",
+    "totalReservations",
+    "totalRevenue",
+    "currency",
+    "isBlacklisted",
+    "blacklistedReason",
+    "riskLevel",
+    "verificationLevel",
+    "createdAt",
+    "contacts",
+    "flags",
+    "notes",
+    "reservationsSummary"
+  ]
+}

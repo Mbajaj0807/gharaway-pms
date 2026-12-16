@@ -1,0 +1,20 @@
+node_modules/
+.env
+*.log
+
+# Local database and raw API responses (contain guest names and phone numbers)
+backend/data/
+backend/repull-samples/responses/
+frontend/dist/
+
+# Database copy for the first move to the server
+deploy/out/
+
+# Repull's published API spec; npm run discover downloads it again
+backend/repull-samples/openapi/
+
+# Any other secrets or databases, wherever they end up
+.env.*
+!.env.example
+*.pem
+*.sqlite*

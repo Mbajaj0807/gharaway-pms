@@ -1,0 +1,3382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "webhook-event-types (inferred from one live response)",
+  "type": "object",
+  "properties": {
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "samplePayload": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": [
+                            "integer",
+                            "string"
+                          ]
+                        },
+                        "uid": {
+                          "type": "string"
+                        },
+                        "channel": {
+                          "type": "string"
+                        },
+                        "listingId": {
+                          "type": [
+                            "integer",
+                            "string"
+                          ]
+                        },
+                        "customerId": {
+                          "type": "integer"
+                        },
+                        "checkinDate": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "checkoutDate": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "cancellationPolicy": {
+                          "type": "string"
+                        },
+                        "checkInTime": {
+                          "type": "string",
+                          "format": "time"
+                        },
+                        "checkOutTime": {
+                          "type": "string",
+                          "format": "time"
+                        },
+                        "guestId": {
+                          "type": "string"
+                        },
+                        "checkIn": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "checkOut": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "platform": {
+                          "type": "string"
+                        },
+                        "confirmationCode": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "type": "null"
+                        },
+                        "pmsReservationId": {
+                          "type": "null"
+                        },
+                        "accessCodes": {
+                          "type": "null"
+                        },
+                        "totalPrice": {
+                          "type": "string"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "guestDetails": {
+                          "type": "object",
+                          "properties": {
+                            "numberOfGuests": {
+                              "type": "integer"
+                            },
+                            "numberOfAdults": {
+                              "type": "integer"
+                            },
+                            "numberOfChildren": {
+                              "type": "integer"
+                            },
+                            "numberOfInfants": {
+                              "type": "integer"
+                            },
+                            "numberOfPets": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "numberOfGuests",
+                            "numberOfAdults",
+                            "numberOfChildren",
+                            "numberOfInfants",
+                            "numberOfPets"
+                          ]
+                        },
+                        "primaryGuest": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            },
+                            "lastName": {
+                              "type": "string"
+                            },
+                            "phone": {
+                              "type": "string"
+                            },
+                            "language": {
+                              "type": "string"
+                            },
+                            "country": {
+                              "type": "null"
+                            },
+                            "address": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "firstName",
+                            "lastName",
+                            "language"
+                          ]
+                        },
+                        "occupancy": {
+                          "type": "object",
+                          "properties": {
+                            "adults": {
+                              "type": "integer"
+                            },
+                            "children": {
+                              "type": "integer"
+                            },
+                            "infants": {
+                              "type": "integer"
+                            },
+                            "pets": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "adults",
+                            "children",
+                            "infants",
+                            "pets",
+                            "total"
+                          ]
+                        },
+                        "financials": {
+                          "type": "object",
+                          "properties": {
+                            "totalPrice": {
+                              "type": "integer"
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "paymentStatus": {
+                              "type": "string"
+                            },
+                            "cancellationPolicy": {
+                              "type": "string"
+                            },
+                            "host": {
+                              "type": "object",
+                              "properties": {
+                                "accommodation": {
+                                  "type": "integer"
+                                },
+                                "discounts": {
+                                  "type": "array"
+                                },
+                                "guestFees": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "type": "string"
+                                      },
+                                      "amount": {
+                                        "type": "integer"
+                                      },
+                                      "vat": {
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "type",
+                                      "amount",
+                                      "vat"
+                                    ]
+                                  }
+                                },
+                                "hostFees": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "type": "string"
+                                      },
+                                      "amount": {
+                                        "type": "number"
+                                      },
+                                      "vat": {
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "type",
+                                      "amount",
+                                      "vat"
+                                    ]
+                                  }
+                                },
+                                "taxes": {
+                                  "type": "array"
+                                },
+                                "revenue": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "accommodation",
+                                "discounts",
+                                "guestFees",
+                                "hostFees",
+                                "taxes",
+                                "revenue"
+                              ]
+                            },
+                            "guest": {
+                              "type": "object",
+                              "properties": {
+                                "totalPrice": {
+                                  "type": "integer"
+                                },
+                                "fees": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "type": "string"
+                                      },
+                                      "amount": {
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "type",
+                                      "amount"
+                                    ]
+                                  }
+                                },
+                                "taxes": {
+                                  "type": "array"
+                                }
+                              },
+                              "required": [
+                                "totalPrice",
+                                "fees",
+                                "taxes"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "totalPrice",
+                            "currency",
+                            "cancellationPolicy",
+                            "host",
+                            "guest"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "bookedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "guestName": {
+                          "type": "string"
+                        },
+                        "alterationId": {
+                          "type": "string"
+                        },
+                        "reservationId": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "initiator": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "null"
+                        },
+                        "notes": {
+                          "type": "string"
+                        },
+                        "original": {
+                          "type": "object",
+                          "properties": {
+                            "checkIn": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "checkOut": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "guestCount": {
+                              "type": "integer"
+                            },
+                            "totalPrice": {
+                              "type": "string"
+                            },
+                            "listingId": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "checkIn",
+                            "checkOut",
+                            "guestCount",
+                            "totalPrice",
+                            "listingId"
+                          ]
+                        },
+                        "requested": {
+                          "type": "object",
+                          "properties": {
+                            "checkIn": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "checkOut": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "guestCount": {
+                              "type": "integer"
+                            },
+                            "totalPrice": {
+                              "type": "string"
+                            },
+                            "listingId": {
+                              "type": "integer"
+                            },
+                            "airbnbListingId": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "checkIn",
+                            "checkOut",
+                            "guestCount",
+                            "totalPrice",
+                            "listingId",
+                            "airbnbListingId"
+                          ]
+                        },
+                        "respondedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "respondBy": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "conversationId": {
+                          "type": "string"
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "firstName"
+                          ]
+                        },
+                        "guests": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "adults": {
+                              "type": "integer"
+                            },
+                            "children": {
+                              "type": "integer"
+                            },
+                            "infants": {
+                              "type": "integer"
+                            },
+                            "pets": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "adults",
+                            "children",
+                            "infants",
+                            "pets"
+                          ]
+                        },
+                        "expectedPayout": {
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number"
+                            },
+                            "currency": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "currency"
+                          ]
+                        },
+                        "relayedBy": {
+                          "type": "null"
+                        },
+                        "externalListingId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "listed": {
+                          "type": "boolean"
+                        },
+                        "channels": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "platform": {
+                                "type": "string"
+                              },
+                              "externalId": {
+                                "type": "string"
+                              },
+                              "active": {
+                                "type": "boolean"
+                              },
+                              "syncEnabled": {
+                                "type": "boolean"
+                              },
+                              "syncCategory": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "platform",
+                              "externalId",
+                              "active",
+                              "syncEnabled",
+                              "syncCategory"
+                            ]
+                          }
+                        },
+                        "address": {
+                          "type": "object",
+                          "properties": {
+                            "city": {
+                              "type": "string"
+                            },
+                            "region": {
+                              "type": "string"
+                            },
+                            "country": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "city",
+                            "region",
+                            "country"
+                          ]
+                        },
+                        "bedrooms": {
+                          "type": "integer"
+                        },
+                        "bathrooms": {
+                          "type": "integer"
+                        },
+                        "maxGuests": {
+                          "type": "integer"
+                        },
+                        "thumbnailUrl": {
+                          "type": "string"
+                        },
+                        "reviewerRole": {
+                          "type": "string"
+                        },
+                        "rating": {
+                          "type": "integer"
+                        },
+                        "submittedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "externalReviewId": {
+                          "type": "string"
+                        },
+                        "airbnbListingId": {
+                          "type": "string"
+                        },
+                        "publicReview": {
+                          "type": "string"
+                        },
+                        "privateFeedback": {
+                          "type": "string"
+                        },
+                        "recommended": {
+                          "type": "boolean"
+                        },
+                        "overallRating": {
+                          "type": "integer"
+                        },
+                        "response": {
+                          "type": "null"
+                        },
+                        "responded": {
+                          "type": "boolean"
+                        },
+                        "respondByAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "hidden": {
+                          "type": "boolean"
+                        },
+                        "transactionType": {
+                          "type": "string"
+                        },
+                        "sourceType": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "string"
+                        },
+                        "platformPaymentId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "customerId"
+                      ]
+                    },
+                    "revision": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "previousAttributes": {
+                      "type": "object",
+                      "properties": {
+                        "checkinDate": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "checkoutDate": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": []
+                    },
+                    "cancelledAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cancelledBy": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "cancelledIn": {
+                      "type": "string"
+                    },
+                    "reservationId": {
+                      "type": "integer"
+                    },
+                    "threadId": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "name"
+                      ]
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "sentAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "externalMessageId": {
+                      "type": "string"
+                    },
+                    "externalThreadId": {
+                      "type": "string"
+                    },
+                    "confirmationCode": {
+                      "type": "string"
+                    },
+                    "listingId": {
+                      "type": "integer"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "direction": {
+                      "type": "string"
+                    },
+                    "senderType": {
+                      "type": "string"
+                    },
+                    "senderName": {
+                      "type": "string"
+                    },
+                    "senderAvatar": {
+                      "type": "null"
+                    },
+                    "translatedBody": {
+                      "type": "null"
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "imageUrl": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "contentType": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "imageUrl",
+                          "type",
+                          "contentType",
+                          "createdAt"
+                        ]
+                      }
+                    },
+                    "isAutomated": {
+                      "type": "boolean"
+                    },
+                    "aiGenerated": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "previousBody": {
+                      "type": "string"
+                    },
+                    "editedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "readAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "reader": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "name"
+                      ]
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "reaction": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "emoji": {
+                          "type": "string"
+                        },
+                        "by": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "name"
+                          ]
+                        },
+                        "at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "emoji",
+                        "by",
+                        "at"
+                      ]
+                    },
+                    "conversationId": {
+                      "type": "string"
+                    },
+                    "statusReason": {
+                      "type": "null"
+                    },
+                    "changes": {
+                      "type": "object",
+                      "properties": {
+                        "checkOut": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "to": {
+                              "type": "string",
+                              "format": "date"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to"
+                          ]
+                        },
+                        "totalPrice": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "checkOut",
+                        "totalPrice"
+                      ]
+                    },
+                    "respondedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "requestStatus": {
+                      "type": "string"
+                    },
+                    "respondBy": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "occurredAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sourceStatus": {
+                      "type": "string"
+                    },
+                    "revisionId": {
+                      "type": "string"
+                    },
+                    "outstandingSince": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "outstandingHours": {
+                      "type": "integer"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "test": {
+                      "type": "boolean"
+                    },
+                    "area": {
+                      "type": "string"
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "feed": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "url"
+                      ]
+                    },
+                    "repullFeedUrl": {
+                      "type": "string"
+                    },
+                    "trigger": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "message"
+                          ]
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "docsUrl": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "accessType": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sessionId": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "externalAccountId": {
+                      "type": "string"
+                    },
+                    "connectionId": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "purpose": {
+                      "type": "string"
+                    },
+                    "completedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "lastErrorCode": {
+                      "type": "string"
+                    },
+                    "nextStep": {
+                      "type": "string"
+                    },
+                    "lastActivityAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "disconnectedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "listings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "importId": {
+                      "type": "string"
+                    },
+                    "startedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "stages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "expected": {
+                            "type": "integer"
+                          },
+                          "done": {
+                            "type": "integer"
+                          },
+                          "failed": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "expected",
+                          "done",
+                          "failed"
+                        ]
+                      }
+                    },
+                    "outcome": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "listings": {
+                          "type": "integer"
+                        },
+                        "reservations": {
+                          "type": "integer"
+                        },
+                        "reviews": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": []
+                    },
+                    "workspaceId": {
+                      "type": "integer"
+                    },
+                    "calendar": {
+                      "type": "object",
+                      "properties": {
+                        "managedBy": {
+                          "type": "string"
+                        },
+                        "detectedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "checkedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "docsUrl": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "managedBy",
+                        "detectedAt",
+                        "checkedAt",
+                        "docsUrl"
+                      ]
+                    },
+                    "changedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "notifications": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string"
+                        },
+                        "lastReceivedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "address": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "lastReceivedAt",
+                        "address"
+                      ]
+                    },
+                    "detectedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "hotels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "hotelId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "isNew": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "hotelId",
+                          "name",
+                          "isNew"
+                        ]
+                      }
+                    },
+                    "units": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "unitId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "hotelId": {
+                            "type": "string"
+                          },
+                          "roomId": {
+                            "type": "string"
+                          },
+                          "mapped": {
+                            "type": "boolean"
+                          },
+                          "listingId": {
+                            "type": "null"
+                          }
+                        },
+                        "required": [
+                          "unitId",
+                          "name",
+                          "hotelId",
+                          "roomId",
+                          "mapped",
+                          "listingId"
+                        ]
+                      }
+                    },
+                    "addedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "nextSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "method": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "method",
+                          "path",
+                          "description"
+                        ]
+                      }
+                    },
+                    "operationId": {
+                      "type": "string"
+                    },
+                    "inputSummary": {
+                      "type": "string"
+                    },
+                    "output": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ]
+                    },
+                    "tokensUsed": {
+                      "type": "integer"
+                    },
+                    "failedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "refundedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "accountName": {
+                      "type": "string"
+                    },
+                    "payout": {
+                      "type": "object",
+                      "properties": {
+                        "transactionId": {
+                          "type": "string"
+                        },
+                        "accountId": {
+                          "type": "string"
+                        },
+                        "accountName": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "isPayout": {
+                          "type": "boolean"
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "number"
+                        },
+                        "grossAmount": {
+                          "type": "null"
+                        },
+                        "fees": {
+                          "type": "object",
+                          "properties": {
+                            "hostServiceFee": {
+                              "type": "null"
+                            },
+                            "cleaningFee": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "hostServiceFee",
+                            "cleaningFee"
+                          ]
+                        },
+                        "payout": {
+                          "type": "object",
+                          "properties": {
+                            "payoutId": {
+                              "type": "string"
+                            },
+                            "payoutIdSynthetic": {
+                              "type": "boolean"
+                            },
+                            "payoutDate": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "lineIndex": {
+                              "type": "null"
+                            },
+                            "paidOutAmount": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "payoutId",
+                            "payoutIdSynthetic",
+                            "payoutDate",
+                            "lineIndex",
+                            "paidOutAmount"
+                          ]
+                        },
+                        "confirmationCode": {
+                          "type": "null"
+                        },
+                        "reservationId": {
+                          "type": "null"
+                        },
+                        "listingId": {
+                          "type": "null"
+                        },
+                        "listingName": {
+                          "type": "null"
+                        },
+                        "onInactiveListing": {
+                          "type": "boolean"
+                        },
+                        "collapsedLineCount": {
+                          "type": "null"
+                        },
+                        "guestName": {
+                          "type": "null"
+                        },
+                        "nights": {
+                          "type": "null"
+                        },
+                        "reservationStartDate": {
+                          "type": "null"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": "null"
+                        },
+                        "unavailableFields": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "syncedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "transactionId",
+                        "accountId",
+                        "accountName",
+                        "status",
+                        "type",
+                        "isPayout",
+                        "date",
+                        "currency",
+                        "amount",
+                        "grossAmount",
+                        "fees",
+                        "payout",
+                        "confirmationCode",
+                        "reservationId",
+                        "listingId",
+                        "listingName",
+                        "onInactiveListing",
+                        "collapsedLineCount",
+                        "guestName",
+                        "nights",
+                        "reservationStartDate",
+                        "description",
+                        "reference",
+                        "unavailableFields",
+                        "syncedAt"
+                      ]
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "transactionId": {
+                            "type": "string"
+                          },
+                          "accountId": {
+                            "type": "string"
+                          },
+                          "accountName": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "isPayout": {
+                            "type": "boolean"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "number"
+                          },
+                          "grossAmount": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "fees": {
+                            "type": "object",
+                            "properties": {
+                              "hostServiceFee": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "cleaningFee": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "hostServiceFee",
+                              "cleaningFee"
+                            ]
+                          },
+                          "payout": {
+                            "type": "object",
+                            "properties": {
+                              "payoutId": {
+                                "type": "string"
+                              },
+                              "payoutIdSynthetic": {
+                                "type": "boolean"
+                              },
+                              "payoutDate": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "lineIndex": {
+                                "type": "integer"
+                              },
+                              "paidOutAmount": {
+                                "type": "null"
+                              }
+                            },
+                            "required": [
+                              "payoutId",
+                              "payoutIdSynthetic",
+                              "payoutDate",
+                              "lineIndex",
+                              "paidOutAmount"
+                            ]
+                          },
+                          "confirmationCode": {
+                            "type": "string"
+                          },
+                          "reservationId": {
+                            "type": "string"
+                          },
+                          "listingId": {
+                            "type": "string"
+                          },
+                          "listingName": {
+                            "type": "string"
+                          },
+                          "onInactiveListing": {
+                            "type": "boolean"
+                          },
+                          "collapsedLineCount": {
+                            "type": "null"
+                          },
+                          "guestName": {
+                            "type": "string"
+                          },
+                          "nights": {
+                            "type": "integer"
+                          },
+                          "reservationStartDate": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "reference": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "unavailableFields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "syncedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "transactionId",
+                          "accountId",
+                          "accountName",
+                          "status",
+                          "type",
+                          "isPayout",
+                          "date",
+                          "currency",
+                          "amount",
+                          "grossAmount",
+                          "fees",
+                          "payout",
+                          "confirmationCode",
+                          "reservationId",
+                          "listingId",
+                          "listingName",
+                          "onInactiveListing",
+                          "collapsedLineCount",
+                          "guestName",
+                          "nights",
+                          "reservationStartDate",
+                          "description",
+                          "reference",
+                          "unavailableFields",
+                          "syncedAt"
+                        ]
+                      }
+                    },
+                    "finishedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "entities": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "entityType": {
+                            "type": "string"
+                          },
+                          "processed": {
+                            "type": "integer"
+                          },
+                          "errors": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "entityType",
+                          "processed",
+                          "errors"
+                        ]
+                      }
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string"
+                    },
+                    "used": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "percentUsed": {
+                      "type": "integer"
+                    },
+                    "remaining": {
+                      "type": "integer"
+                    },
+                    "resetsAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "topOperation": {
+                      "type": "object",
+                      "properties": {
+                        "operationId": {
+                          "type": "string"
+                        },
+                        "requestCount": {
+                          "type": "integer"
+                        },
+                        "sharePercent": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "operationId",
+                        "requestCount",
+                        "sharePercent"
+                      ]
+                    }
+                  },
+                  "required": []
+                }
+              },
+              "required": [
+                "type",
+                "domain",
+                "title",
+                "description",
+                "samplePayload"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "events"
+        ]
+      }
+    },
+    "flat": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "samplePayload": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
+                  "uid": {
+                    "type": "string"
+                  },
+                  "channel": {
+                    "type": "string"
+                  },
+                  "listingId": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
+                  "customerId": {
+                    "type": "integer"
+                  },
+                  "checkinDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "checkoutDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "cancellationPolicy": {
+                    "type": "string"
+                  },
+                  "checkInTime": {
+                    "type": "string",
+                    "format": "time"
+                  },
+                  "checkOutTime": {
+                    "type": "string",
+                    "format": "time"
+                  },
+                  "guestId": {
+                    "type": "string"
+                  },
+                  "checkIn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "checkOut": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "platform": {
+                    "type": "string"
+                  },
+                  "confirmationCode": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "null"
+                  },
+                  "pmsReservationId": {
+                    "type": "null"
+                  },
+                  "accessCodes": {
+                    "type": "null"
+                  },
+                  "totalPrice": {
+                    "type": "string"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "guestDetails": {
+                    "type": "object",
+                    "properties": {
+                      "numberOfGuests": {
+                        "type": "integer"
+                      },
+                      "numberOfAdults": {
+                        "type": "integer"
+                      },
+                      "numberOfChildren": {
+                        "type": "integer"
+                      },
+                      "numberOfInfants": {
+                        "type": "integer"
+                      },
+                      "numberOfPets": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "numberOfGuests",
+                      "numberOfAdults",
+                      "numberOfChildren",
+                      "numberOfInfants",
+                      "numberOfPets"
+                    ]
+                  },
+                  "primaryGuest": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "language": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "null"
+                      },
+                      "address": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "firstName",
+                      "lastName",
+                      "language"
+                    ]
+                  },
+                  "occupancy": {
+                    "type": "object",
+                    "properties": {
+                      "adults": {
+                        "type": "integer"
+                      },
+                      "children": {
+                        "type": "integer"
+                      },
+                      "infants": {
+                        "type": "integer"
+                      },
+                      "pets": {
+                        "type": "integer"
+                      },
+                      "total": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "adults",
+                      "children",
+                      "infants",
+                      "pets",
+                      "total"
+                    ]
+                  },
+                  "financials": {
+                    "type": "object",
+                    "properties": {
+                      "totalPrice": {
+                        "type": "integer"
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "paymentStatus": {
+                        "type": "string"
+                      },
+                      "cancellationPolicy": {
+                        "type": "string"
+                      },
+                      "host": {
+                        "type": "object",
+                        "properties": {
+                          "accommodation": {
+                            "type": "integer"
+                          },
+                          "discounts": {
+                            "type": "array"
+                          },
+                          "guestFees": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "amount": {
+                                  "type": "integer"
+                                },
+                                "vat": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "type",
+                                "amount",
+                                "vat"
+                              ]
+                            }
+                          },
+                          "hostFees": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "amount": {
+                                  "type": "number"
+                                },
+                                "vat": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "type",
+                                "amount",
+                                "vat"
+                              ]
+                            }
+                          },
+                          "taxes": {
+                            "type": "array"
+                          },
+                          "revenue": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "accommodation",
+                          "discounts",
+                          "guestFees",
+                          "hostFees",
+                          "taxes",
+                          "revenue"
+                        ]
+                      },
+                      "guest": {
+                        "type": "object",
+                        "properties": {
+                          "totalPrice": {
+                            "type": "integer"
+                          },
+                          "fees": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "amount": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "type",
+                                "amount"
+                              ]
+                            }
+                          },
+                          "taxes": {
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "totalPrice",
+                          "fees",
+                          "taxes"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "totalPrice",
+                      "currency",
+                      "cancellationPolicy",
+                      "host",
+                      "guest"
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "bookedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "guestName": {
+                    "type": "string"
+                  },
+                  "alterationId": {
+                    "type": "string"
+                  },
+                  "reservationId": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "initiator": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "original": {
+                    "type": "object",
+                    "properties": {
+                      "checkIn": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "checkOut": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "guestCount": {
+                        "type": "integer"
+                      },
+                      "totalPrice": {
+                        "type": "string"
+                      },
+                      "listingId": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "checkIn",
+                      "checkOut",
+                      "guestCount",
+                      "totalPrice",
+                      "listingId"
+                    ]
+                  },
+                  "requested": {
+                    "type": "object",
+                    "properties": {
+                      "checkIn": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "checkOut": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "guestCount": {
+                        "type": "integer"
+                      },
+                      "totalPrice": {
+                        "type": "string"
+                      },
+                      "listingId": {
+                        "type": "integer"
+                      },
+                      "airbnbListingId": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "checkIn",
+                      "checkOut",
+                      "guestCount",
+                      "totalPrice",
+                      "listingId",
+                      "airbnbListingId"
+                    ]
+                  },
+                  "respondedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "respondBy": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "conversationId": {
+                    "type": "string"
+                  },
+                  "guest": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "firstName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "firstName"
+                    ]
+                  },
+                  "guests": {
+                    "type": "object",
+                    "properties": {
+                      "total": {
+                        "type": "integer"
+                      },
+                      "adults": {
+                        "type": "integer"
+                      },
+                      "children": {
+                        "type": "integer"
+                      },
+                      "infants": {
+                        "type": "integer"
+                      },
+                      "pets": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "total",
+                      "adults",
+                      "children",
+                      "infants",
+                      "pets"
+                    ]
+                  },
+                  "expectedPayout": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "currency": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "amount",
+                      "currency"
+                    ]
+                  },
+                  "relayedBy": {
+                    "type": "null"
+                  },
+                  "externalListingId": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "listed": {
+                    "type": "boolean"
+                  },
+                  "channels": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string"
+                        },
+                        "externalId": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "syncEnabled": {
+                          "type": "boolean"
+                        },
+                        "syncCategory": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "externalId",
+                        "active",
+                        "syncEnabled",
+                        "syncCategory"
+                      ]
+                    }
+                  },
+                  "address": {
+                    "type": "object",
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      },
+                      "region": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "city",
+                      "region",
+                      "country"
+                    ]
+                  },
+                  "bedrooms": {
+                    "type": "integer"
+                  },
+                  "bathrooms": {
+                    "type": "integer"
+                  },
+                  "maxGuests": {
+                    "type": "integer"
+                  },
+                  "thumbnailUrl": {
+                    "type": "string"
+                  },
+                  "reviewerRole": {
+                    "type": "string"
+                  },
+                  "rating": {
+                    "type": "integer"
+                  },
+                  "submittedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "externalReviewId": {
+                    "type": "string"
+                  },
+                  "airbnbListingId": {
+                    "type": "string"
+                  },
+                  "publicReview": {
+                    "type": "string"
+                  },
+                  "privateFeedback": {
+                    "type": "string"
+                  },
+                  "recommended": {
+                    "type": "boolean"
+                  },
+                  "overallRating": {
+                    "type": "integer"
+                  },
+                  "response": {
+                    "type": "null"
+                  },
+                  "responded": {
+                    "type": "boolean"
+                  },
+                  "respondByAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "transactionType": {
+                    "type": "string"
+                  },
+                  "sourceType": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "platformPaymentId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "customerId"
+                ]
+              },
+              "revision": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "previousAttributes": {
+                "type": "object",
+                "properties": {
+                  "checkinDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "checkoutDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              },
+              "cancelledAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "cancelledBy": {
+                "type": "string"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cancelledIn": {
+                "type": "string"
+              },
+              "reservationId": {
+                "type": "integer"
+              },
+              "threadId": {
+                "type": "string"
+              },
+              "from": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "name"
+                ]
+              },
+              "body": {
+                "type": "string"
+              },
+              "sentAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "externalMessageId": {
+                "type": "string"
+              },
+              "externalThreadId": {
+                "type": "string"
+              },
+              "confirmationCode": {
+                "type": "string"
+              },
+              "listingId": {
+                "type": "integer"
+              },
+              "channel": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string"
+              },
+              "senderType": {
+                "type": "string"
+              },
+              "senderName": {
+                "type": "string"
+              },
+              "senderAvatar": {
+                "type": "null"
+              },
+              "translatedBody": {
+                "type": "null"
+              },
+              "attachments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "imageUrl": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "url",
+                    "imageUrl",
+                    "type",
+                    "contentType",
+                    "createdAt"
+                  ]
+                }
+              },
+              "isAutomated": {
+                "type": "boolean"
+              },
+              "aiGenerated": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "previousBody": {
+                "type": "string"
+              },
+              "editedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "readAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "reader": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "name"
+                ]
+              },
+              "action": {
+                "type": "string"
+              },
+              "reaction": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "emoji": {
+                    "type": "string"
+                  },
+                  "by": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "name"
+                    ]
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "id",
+                  "emoji",
+                  "by",
+                  "at"
+                ]
+              },
+              "conversationId": {
+                "type": "string"
+              },
+              "statusReason": {
+                "type": "null"
+              },
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "checkOut": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "to": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  "totalPrice": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ]
+                  }
+                },
+                "required": [
+                  "checkOut",
+                  "totalPrice"
+                ]
+              },
+              "respondedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "requestStatus": {
+                "type": "string"
+              },
+              "respondBy": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "occurredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "sourceStatus": {
+                "type": "string"
+              },
+              "revisionId": {
+                "type": "string"
+              },
+              "outstandingSince": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "outstandingHours": {
+                "type": "integer"
+              },
+              "area": {
+                "type": "string"
+              },
+              "deletedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "provider": {
+                "type": "string"
+              },
+              "feed": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "url"
+                ]
+              },
+              "repullFeedUrl": {
+                "type": "string"
+              },
+              "trigger": {
+                "type": "string"
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "docsUrl": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "test": {
+                "type": "boolean"
+              },
+              "accountId": {
+                "type": "string"
+              },
+              "accessType": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "sessionId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "externalAccountId": {
+                "type": "string"
+              },
+              "connectionId": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "purpose": {
+                "type": "string"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "lastErrorCode": {
+                "type": "string"
+              },
+              "nextStep": {
+                "type": "string"
+              },
+              "lastActivityAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "disconnectedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "listings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "importId": {
+                "type": "string"
+              },
+              "startedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "stages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "expected": {
+                      "type": "integer"
+                    },
+                    "done": {
+                      "type": "integer"
+                    },
+                    "failed": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "expected",
+                    "done",
+                    "failed"
+                  ]
+                }
+              },
+              "outcome": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "listings": {
+                    "type": "integer"
+                  },
+                  "reservations": {
+                    "type": "integer"
+                  },
+                  "reviews": {
+                    "type": "integer"
+                  }
+                },
+                "required": []
+              },
+              "workspaceId": {
+                "type": "integer"
+              },
+              "calendar": {
+                "type": "object",
+                "properties": {
+                  "managedBy": {
+                    "type": "string"
+                  },
+                  "detectedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "checkedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "docsUrl": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "managedBy",
+                  "detectedAt",
+                  "checkedAt",
+                  "docsUrl"
+                ]
+              },
+              "changedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "notifications": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string"
+                  },
+                  "lastReceivedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "address": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "lastReceivedAt",
+                  "address"
+                ]
+              },
+              "detectedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "handle": {
+                "type": "string"
+              },
+              "hotels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "hotelId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "isNew": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "hotelId",
+                    "name",
+                    "isNew"
+                  ]
+                }
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "unitId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "hotelId": {
+                      "type": "string"
+                    },
+                    "roomId": {
+                      "type": "string"
+                    },
+                    "mapped": {
+                      "type": "boolean"
+                    },
+                    "listingId": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "unitId",
+                    "name",
+                    "hotelId",
+                    "roomId",
+                    "mapped",
+                    "listingId"
+                  ]
+                }
+              },
+              "addedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "nextSteps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "path",
+                    "description"
+                  ]
+                }
+              },
+              "operationId": {
+                "type": "string"
+              },
+              "inputSummary": {
+                "type": "string"
+              },
+              "output": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              },
+              "tokensUsed": {
+                "type": "integer"
+              },
+              "failedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "refundedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "accountName": {
+                "type": "string"
+              },
+              "payout": {
+                "type": "object",
+                "properties": {
+                  "transactionId": {
+                    "type": "string"
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "accountName": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "isPayout": {
+                    "type": "boolean"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "grossAmount": {
+                    "type": "null"
+                  },
+                  "fees": {
+                    "type": "object",
+                    "properties": {
+                      "hostServiceFee": {
+                        "type": "null"
+                      },
+                      "cleaningFee": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "hostServiceFee",
+                      "cleaningFee"
+                    ]
+                  },
+                  "payout": {
+                    "type": "object",
+                    "properties": {
+                      "payoutId": {
+                        "type": "string"
+                      },
+                      "payoutIdSynthetic": {
+                        "type": "boolean"
+                      },
+                      "payoutDate": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "lineIndex": {
+                        "type": "null"
+                      },
+                      "paidOutAmount": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "payoutId",
+                      "payoutIdSynthetic",
+                      "payoutDate",
+                      "lineIndex",
+                      "paidOutAmount"
+                    ]
+                  },
+                  "confirmationCode": {
+                    "type": "null"
+                  },
+                  "reservationId": {
+                    "type": "null"
+                  },
+                  "listingId": {
+                    "type": "null"
+                  },
+                  "listingName": {
+                    "type": "null"
+                  },
+                  "onInactiveListing": {
+                    "type": "boolean"
+                  },
+                  "collapsedLineCount": {
+                    "type": "null"
+                  },
+                  "guestName": {
+                    "type": "null"
+                  },
+                  "nights": {
+                    "type": "null"
+                  },
+                  "reservationStartDate": {
+                    "type": "null"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "reference": {
+                    "type": "null"
+                  },
+                  "unavailableFields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "syncedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "transactionId",
+                  "accountId",
+                  "accountName",
+                  "status",
+                  "type",
+                  "isPayout",
+                  "date",
+                  "currency",
+                  "amount",
+                  "grossAmount",
+                  "fees",
+                  "payout",
+                  "confirmationCode",
+                  "reservationId",
+                  "listingId",
+                  "listingName",
+                  "onInactiveListing",
+                  "collapsedLineCount",
+                  "guestName",
+                  "nights",
+                  "reservationStartDate",
+                  "description",
+                  "reference",
+                  "unavailableFields",
+                  "syncedAt"
+                ]
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "transactionId": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "accountName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "isPayout": {
+                      "type": "boolean"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "grossAmount": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fees": {
+                      "type": "object",
+                      "properties": {
+                        "hostServiceFee": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "cleaningFee": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "hostServiceFee",
+                        "cleaningFee"
+                      ]
+                    },
+                    "payout": {
+                      "type": "object",
+                      "properties": {
+                        "payoutId": {
+                          "type": "string"
+                        },
+                        "payoutIdSynthetic": {
+                          "type": "boolean"
+                        },
+                        "payoutDate": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "lineIndex": {
+                          "type": "integer"
+                        },
+                        "paidOutAmount": {
+                          "type": "null"
+                        }
+                      },
+                      "required": [
+                        "payoutId",
+                        "payoutIdSynthetic",
+                        "payoutDate",
+                        "lineIndex",
+                        "paidOutAmount"
+                      ]
+                    },
+                    "confirmationCode": {
+                      "type": "string"
+                    },
+                    "reservationId": {
+                      "type": "string"
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingName": {
+                      "type": "string"
+                    },
+                    "onInactiveListing": {
+                      "type": "boolean"
+                    },
+                    "collapsedLineCount": {
+                      "type": "null"
+                    },
+                    "guestName": {
+                      "type": "string"
+                    },
+                    "nights": {
+                      "type": "integer"
+                    },
+                    "reservationStartDate": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "unavailableFields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "syncedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "transactionId",
+                    "accountId",
+                    "accountName",
+                    "status",
+                    "type",
+                    "isPayout",
+                    "date",
+                    "currency",
+                    "amount",
+                    "grossAmount",
+                    "fees",
+                    "payout",
+                    "confirmationCode",
+                    "reservationId",
+                    "listingId",
+                    "listingName",
+                    "onInactiveListing",
+                    "collapsedLineCount",
+                    "guestName",
+                    "nights",
+                    "reservationStartDate",
+                    "description",
+                    "reference",
+                    "unavailableFields",
+                    "syncedAt"
+                  ]
+                }
+              },
+              "finishedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "entities": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "entityType": {
+                      "type": "string"
+                    },
+                    "processed": {
+                      "type": "integer"
+                    },
+                    "errors": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "entityType",
+                    "processed",
+                    "errors"
+                  ]
+                }
+              },
+              "message": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "tier": {
+                "type": "string"
+              },
+              "used": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "percentUsed": {
+                "type": "integer"
+              },
+              "remaining": {
+                "type": "integer"
+              },
+              "resetsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "topOperation": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string"
+                  },
+                  "requestCount": {
+                    "type": "integer"
+                  },
+                  "sharePercent": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "requestCount",
+                  "sharePercent"
+                ]
+              }
+            },
+            "required": []
+          }
+        },
+        "required": [
+          "type",
+          "domain",
+          "title",
+          "description",
+          "samplePayload"
+        ]
+      }
+    }
+  },
+  "required": [
+    "domains",
+    "flat"
+  ]
+}

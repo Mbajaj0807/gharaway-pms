@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "webhooks (inferred from one live response)",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "array"
+    },
+    "pagination": {
+      "type": "object",
+      "properties": {
+        "nextCursor": {
+          "type": "null"
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nextCursor",
+        "hasMore",
+        "total"
+      ]
+    }
+  },
+  "required": [
+    "data",
+    "pagination"
+  ]
+}

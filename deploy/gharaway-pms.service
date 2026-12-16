@@ -1,0 +1,20 @@
+# /etc/systemd/system/gharaway-pms.service
+[Unit]
+Description=Gharaway PMS
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=gharaway
+WorkingDirectory=/opt/gharaway-pms/backend
+ExecStart=/usr/bin/env npm start
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
