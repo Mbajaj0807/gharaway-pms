@@ -10,7 +10,7 @@ export default function Booking({ id }: { id: string }) {
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
   const [editPhone, setEditPhone] = useState<string | null>(null);
-  const [preview, setPreview] = useState<"confirmation" | "checkin" | "wifi" | "checkout">("checkin");
+  const [preview, setPreview] = useState<"confirmation" | "checkin" | "wifi" | "checkout" | "review">("checkin");
 
   if (!r) return <Loading error={error} />;
   const checkin = r.messages?.checkin;
@@ -126,10 +126,10 @@ export default function Booking({ id }: { id: string }) {
               <span className="hint">tap one to preview</span>
             </div>
             <div className="tl">
-              {(["confirmation", "checkin", "wifi", "checkout"] as const).map((k) => {
+              {(["confirmation", "checkin", "wifi", "checkout", "review"] as const).map((k) => {
                 const m = r.messages?.[k];
                 const s = messageState(m);
-                const auto = k === "checkin" ? "Sent by you; the codes follow when the guest taps the button" : k === "wifi" ? "Automatic, right after the door codes" : k === "confirmation" ? "Automatic, right after booking" : "Automatic, on check-out day";
+                const auto = k === "checkin" ? "Sent by you; the codes follow when the guest taps the button" : k === "wifi" ? "Automatic, right after the door codes" : k === "confirmation" ? "Automatic, right after booking" : k === "review" ? "Automatic, the day after check-out" : "Automatic, on check-out day";
                 return (
                   <div
                     key={k}
@@ -138,7 +138,7 @@ export default function Booking({ id }: { id: string }) {
                     style={{ cursor: "pointer" }}
                   >
                     <span className={`tl-icon ${s.tone === "idle" ? "" : s.tone}`}>
-                      {k === "confirmation" ? Icon.check : k === "checkin" || k === "wifi" ? Icon.key : Icon.star}
+                      {k === "confirmation" ? Icon.check : k === "checkin" || k === "wifi" ? Icon.key : k === "checkout" ? Icon.arrowOut : Icon.star}
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 500 }}>{KIND_LABEL[k]}</div>

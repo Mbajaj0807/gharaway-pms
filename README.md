@@ -44,11 +44,12 @@ Server setup: [deploy/DEPLOY.md](deploy/DEPLOY.md).
 
 | What | When | Repull calls |
 | --- | --- | --- |
-| New booking | `reservation.created` webhook: stored, confirmation sent at once, checkout message scheduled | 0 (1 only if the webhook has no phone) |
+| New booking | `reservation.created` webhook: stored, confirmation sent at once, checkout and review messages scheduled | 0 (1 only if the webhook has no phone) |
 | Changed booking | `reservation.updated`: merged; full booking fetched only if dates or price changed | 0–1 |
 | Cancelled booking | `reservation.cancelled`: pending messages cancelled | 0 |
 | Door codes | You type them on the booking page; the guest gets a button, and tapping it sends the codes, video and Wi-Fi | 0 |
-| Checkout + review | Check-out day at the time set in Settings (default 09:00) | 0 |
+| Checkout reminder | Check-out day at the time set in Settings (default 09:00) | 0 |
+| Review request | The day after check-out at the time set in Settings (default 11:00) | 0 |
 | Daily check | 03:00, bookings changed since the last check (catches missed webhooks) | ~1 |
 | Blocked nights | Weekly, availability per listing for 180 days | 3 |
 

@@ -12,10 +12,11 @@ import express from "express";
 import { api } from "../src/api.js";
 import { config } from "../src/config.js";
 import { db } from "../src/db.js";
-import { sendDueMessages } from "../src/messages/send.js";
+import { sendDueMessages, sendMessage } from "../src/messages/send.js";
+import { planMessages } from "../src/messages/plan.js";
 import { processRepullEvent } from "../src/repull/sync.js";
 import { verifyRepullSignature } from "../src/repull/webhook.js";
-import { addDays, localDate } from "../src/time.js";
+import { addDays, localDate, zonedToUtc } from "../src/time.js";
 
 if (!config.whatsapp.dryRun) throw new Error("Set WHATSAPP_DRY_RUN=true before running the smoke test");
 
@@ -80,7 +81,7 @@ try {
   check("net revenue = 6300 - 930 - 300", r.net_revenue === 5070, String(r.net_revenue));
 
   const planned = db.prepare(`SELECT kind, status FROM messages WHERE reservation_id = ? ORDER BY kind`).all(ID) as any[];
-  check("confirmation + checkout scheduled", planned.map((m) => `${m.kind}:${m.status}`).join(",") === "checkout:scheduled,confirmation:scheduled", JSON.stringify(planned));
+  check("confirmation, checkout and review scheduled", planned.map((m) => `${m.kind}:${m.status}`).join(",") === "checkout:scheduled,confirmation:scheduled,review:scheduled", JSON.stringify(planned));
 
   await sendDueMessages();
   const conf = db.prepare(`SELECT * FROM messages WHERE reservation_id = ? AND kind = 'confirmation'`).get(ID) as any;
@@ -99,17 +100,43 @@ try {
   const list = await get("/reservations?tab=upcoming");
   check("reservations: upcoming includes it", list.data.some((x: any) => x.id === ID), `${list.counts.upcoming} upcoming`);
   const detail = await get(`/reservations/${ID}`);
-  check("booking detail has 4 previews", Object.keys(detail.previews).length === 4);
+  check("booking detail has 5 previews", Object.keys(detail.previews).length === 5);
   const an = await get(`/analytics?year=${today.slice(0, 4)}`);
   check("analytics: 12 months + listings", an.months.length === 12 && an.byListing.length >= 1, `net ${an.total.netRevenue}`);
   const st = await get("/status");
   check("status: whatsapp dry-run", st.whatsapp.mode === "dry-run", `${st.repull.callsThisMonth} Repull calls this month`);
   const se = await get("/settings");
-  check("settings: 4 templates", Object.keys(se.messages.templates).length === 4);
+  check("settings: 5 templates", Object.keys(se.messages.templates).length === 5);
+
+
+  // ---- review request ----
+  const row = (kind: string) => db.prepare(`SELECT * FROM messages WHERE reservation_id = ? AND kind = ?`).get(ID, kind) as any;
+  const put = async (patch: object) => (await fetch(`${base}/settings/messages`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) })).status;
+  const stay = (from: number, to: number) => db.prepare(`UPDATE reservations SET check_in = ?, check_out = ? WHERE id = ?`).run(addDays(today, from), addDays(today, to), ID);
+  const again = () => db.prepare(`UPDATE messages SET status = 'scheduled', error = NULL WHERE reservation_id = ? AND kind = 'review'`).run(ID);
+  check("review is due 11:00 the day after check-out", row("review").due_at === zonedToUtc(addDays(today, 4), "11:00"), row("review").due_at);
+  check("a new time moves it, not the checkout", (await put({ reviewSendTime: "12:30" })) === 200 && row("review").due_at === zonedToUtc(addDays(today, 4), "12:30") && row("checkout").due_at === zonedToUtc(addDays(today, 3), "09:00"));
+  check("a wrong time is refused", (await put({ reviewSendTime: "25:00" })) === 400 && (await put({ reviewSendTime: "" })) === 400);
+  await put({ reviewSendTime: "11:00" });
+  stay(-3, -1);
+  planMessages(db.prepare(`SELECT * FROM reservations WHERE id = ?`).get(ID) as any, { isNew: false, source: "sync" });
+  check("new dates move it", row("review").due_at === zonedToUtc(today, "11:00"));
+  await put({ templates: { review: { enabled: false } } });
+  check("switched off: not sent", (await sendMessage(row("review").id)).error === "Switched off in Settings" && row("review").status === "cancelled");
+  await put({ templates: { review: { enabled: true } } });
+  stay(-17, -15);
+  again();
+  check("more than 14 days after the stay: not sent", (await sendMessage(row("review").id)).status === "cancelled");
+  stay(-16, -14);
+  again();
+  const review = await sendMessage(row("review").id);
+  check("review sent (dry run) with name and date", review.status === "sent" && review.body.startsWith("Hi Test!") && !/\{\{/.test(review.body) && review.body.includes("Write a review"), review.status);
+  db.prepare(`UPDATE messages SET status = 'scheduled' WHERE reservation_id = ? AND kind = 'review'`).run(ID);
 
   await processRepullEvent({ event: "reservation.cancelled", eventId: `evt-c-${Date.now()}`, data: { object: { id: ID, status: "cancelled" }, cancelledAt: new Date().toISOString() } });
   const after = db.prepare(`SELECT status FROM messages WHERE reservation_id = ? AND kind = 'checkout'`).get(ID) as any;
   check("cancellation cancels the checkout message", after.status === "cancelled", after.status);
+  check("and the review request", row("review").status === "cancelled");
 } finally {
   cleanup();
   db.prepare(`DELETE FROM repull_webhook_events WHERE event_id LIKE 'evt-%'`).run();
