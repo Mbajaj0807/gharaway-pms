@@ -9,9 +9,9 @@ type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-exp
  * So capacity is nights x units, not nights x listings, and a listing's "occupancy" is its share of those nights.
  */
 export interface Metrics {
-  netRevenue: number; // guest total - Airbnb fee - GST, split across nights
+  netRevenue: number; // what Airbnb pays the host, split across nights
   grossRevenue: number; // what guests paid
-  deductions: number; // Airbnb fee + GST
+  deductions: number; // everything taken off before the payout: Airbnb fees and taxes
   bookedNights: number; // nights sold (for one listing: that listing's nights)
   availableNights: number; // nights the place could be sold: days x units - blocked nights
   blockedNights: number;
@@ -75,7 +75,7 @@ export function metrics(from: string, to: string, listingId?: string): Metrics {
     listingNights += inRange;
     net += (r.net_revenue ?? 0) * share;
     gross += (r.gross_total ?? 0) * share;
-    ded += ((r.airbnb_fee ?? 0) + (r.gst ?? 0)) * share;
+    ded += ((r.gross_total ?? 0) - (r.net_revenue ?? 0)) * share;
     roomPrice += ((r.accommodation ?? 0) - (r.discounts ?? 0)) * share;
     if (r.check_in >= from && r.check_in < to) {
       stays++;

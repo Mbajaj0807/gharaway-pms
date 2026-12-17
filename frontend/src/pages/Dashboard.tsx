@@ -41,7 +41,7 @@ export default function Dashboard() {
   };
 
   const kpis = [
-    { label: "Net revenue", value: inr(m.netRevenue), delta: <Delta now={m.netRevenue} before={lm.netRevenue} label={vs} />, spark: trend.map((t) => t.netRevenue), hint: "after Airbnb fee + GST" },
+    { label: "Net revenue", value: inr(m.netRevenue), delta: <Delta now={m.netRevenue} before={lm.netRevenue} label={vs} />, spark: trend.map((t) => t.netRevenue), hint: "after Airbnb fees + taxes" },
     { label: "Occupancy", value: pct(m.occupancy), delta: <Delta now={m.occupancy} before={lm.occupancy} points label={vs} />, spark: trend.map((t) => t.occupancy) },
     { label: "Avg nightly price", value: inr(m.avgNightlyPrice), delta: <Delta now={m.avgNightlyPrice} before={lm.avgNightlyPrice} label={vs} />, spark: trend.map((t) => t.avgNightlyPrice) },
     { label: "Avg payout / booking", value: inr(m.avgPayoutPerStay), delta: <Delta now={m.avgPayoutPerStay} before={lm.avgPayoutPerStay} label={vs} />, spark: trend.map((t) => t.avgPayoutPerStay) },

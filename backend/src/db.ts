@@ -82,7 +82,7 @@ db.exec(`
     cleaning_fee      REAL,
     airbnb_fee        REAL,     -- host service fee (commission)
     gst               REAL,
-    net_revenue       REAL,     -- gross_total - airbnb_fee - gst (our definition)
+    net_revenue       REAL,     -- what Airbnb pays the host: repull_revenue, or gross_total - airbnb_fee - gst when that is missing
     repull_revenue    REAL,     -- financials.host.revenue as Repull reports it
     booked_at         TEXT,
     cancelled_at      TEXT,
@@ -180,6 +180,9 @@ addColumnIfMissing("repull_webhook_events", "error", "error TEXT");
 addColumnIfMissing("messages", "with_video", "with_video INTEGER NOT NULL DEFAULT 0");
 addColumnIfMissing("messages", "gate_code", "gate_code TEXT");
 for (const c of ["tap_id", "tapped_at", "reply_status", "reply_wa_id", "reply_at", "reply_error"]) addColumnIfMissing("messages", c, `${c} TEXT`);
+
+// Earlier versions worked the payout out themselves and were off for most bookings.
+db.exec(`UPDATE reservations SET net_revenue = repull_revenue WHERE repull_revenue IS NOT NULL AND net_revenue IS NOT repull_revenue`);
 
 // SQLite can't change a CHECK, so older databases get the table rebuilt to allow 'wifi' and 'review'.
 const messagesSql = (db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'messages'`).get() as { sql: string }).sql;

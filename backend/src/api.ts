@@ -139,7 +139,7 @@ api.get("/reservations/:id", (req, res) => {
   const { button, reply } = settings.templates.checkin;
   const checkinReply = { button, body: renderBody(reply ?? "", buildParams("checkin", r, codes)) };
   const lastGate = db.prepare(`SELECT gate_code FROM messages WHERE gate_code IS NOT NULL ORDER BY due_at DESC LIMIT 1`).get() as Row | undefined;
-  res.json({ ...shape(r, listing, msgs), hasCheckinVideo: checkinVideo() !== null, lastGateCode: lastGate?.gate_code ?? null, listing, previews, checkinReply, repullRevenue: r.repull_revenue });
+  res.json({ ...shape(r, listing, msgs), hasCheckinVideo: checkinVideo() !== null, lastGateCode: lastGate?.gate_code ?? null, listing, previews, checkinReply });
 });
 
 api.patch("/reservations/:id", (req, res) => {

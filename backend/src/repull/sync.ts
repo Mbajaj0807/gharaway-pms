@@ -85,8 +85,10 @@ export function mapReservation(o: Json): Record<string, unknown> {
     set("cleaning_fee", round2(cleaning));
     set("airbnb_fee", round2(fee));
     set("gst", round2(gst));
-    set("net_revenue", round2(gross - fee - gst));
-    set("repull_revenue", num(host.revenue));
+    // Airbnb's deductions changed over time (guest service fee, GST), so its own payout for the booking wins over any sum of ours.
+    const payout = num(host.revenue);
+    set("net_revenue", payout ?? round2(gross - fee - gst));
+    set("repull_revenue", payout);
   } else if (o.totalPrice !== undefined) {
     set("currency", o.currency);
     set("gross_total", num(o.totalPrice));

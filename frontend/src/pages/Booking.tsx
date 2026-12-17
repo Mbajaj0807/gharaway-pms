@@ -53,7 +53,8 @@ export default function Booking({ id }: { id: string }) {
 
   const roomAfterDiscount = (r.accommodation ?? 0) - (r.discounts ?? 0);
   const otherFees = Math.round(((r.gross_total ?? 0) - roomAfterDiscount - (r.cleaning_fee ?? 0) - (r.gst ?? 0)) * 100) / 100;
-  const repullDiffers = r.repullRevenue !== null && r.repullRevenue !== undefined && Math.abs(r.repullRevenue - (r.net_revenue ?? 0)) > 1;
+  /** What Airbnb took off beyond its fee and the GST; negative when it took less. */
+  const otherTaken = Math.round(((r.gross_total ?? 0) - (r.airbnb_fee ?? 0) - (r.gst ?? 0) - (r.net_revenue ?? 0)) * 100) / 100;
 
   return (
     <>
@@ -230,15 +231,11 @@ export default function Booking({ id }: { id: string }) {
             <div className="kv"><span style={{ color: "var(--text)" }}>Guest paid</span><span className="num">{inr2(r.gross_total)}</span></div>
             <div className="kv"><span>Airbnb fee</span><span className="num muted">−{inr2(r.airbnb_fee)}</span></div>
             <div className="kv"><span>GST</span><span className="num muted">−{inr2(r.gst)}</span></div>
+            {Math.abs(otherTaken) > 1 && <div className="kv"><span>{otherTaken > 0 ? "Other Airbnb deductions" : "Adjustment by Airbnb"}</span><span className="num muted">{otherTaken > 0 ? "−" : "+"}{inr2(Math.abs(otherTaken))}</span></div>}
             <div className="kv" style={{ paddingTop: 14 }}>
-              <span style={{ color: "var(--text)", fontWeight: 500 }}>Net revenue</span>
+              <span style={{ color: "var(--text)", fontWeight: 500 }}>Your payout</span>
               <span className="num" style={{ fontSize: 20, color: "var(--ok-text)" }}>{inr2(r.net_revenue)}</span>
             </div>
-            {repullDiffers && (
-              <div className="footnote" style={{ marginTop: 10 }}>
-                Repull reports {inr2(r.repullRevenue)} for this booking. Check it against Airbnb's payout report.
-              </div>
-            )}
           </section>
         </div>
       </div>
