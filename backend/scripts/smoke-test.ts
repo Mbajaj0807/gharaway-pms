@@ -9,12 +9,13 @@ import { addTestListings } from "./test-env.js";
 import { createHmac } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import express from "express";
+import { metrics } from "../src/analytics.js";
 import { api } from "../src/api.js";
 import { config } from "../src/config.js";
 import { db } from "../src/db.js";
 import { sendDueMessages, sendMessage } from "../src/messages/send.js";
 import { planMessages } from "../src/messages/plan.js";
-import { processRepullEvent } from "../src/repull/sync.js";
+import { mapReservation, processRepullEvent } from "../src/repull/sync.js";
 import { verifyRepullSignature } from "../src/repull/webhook.js";
 import { addDays, localDate, zonedToUtc } from "../src/time.js";
 
@@ -61,7 +62,7 @@ try {
         occupancy: { total: 2 },
         financials: {
           totalPrice: 6300, currency: "INR",
-          host: { accommodation: 6000, discounts: [], hostFees: [{ amount: 930 }], taxes: [{ amount: 150 }, { amount: 150 }], revenue: 5070 },
+          host: { accommodation: 6000, discounts: [], hostFees: [{ amount: 930 }], taxes: [{ amount: 150 }, { amount: 150 }], revenue: 4770 },
           guest: { totalPrice: 6300, fees: [{ type: "cleaning", amount: 0 }] },
         },
       },
@@ -78,7 +79,11 @@ try {
   await processRepullEvent(event);
   const r = db.prepare(`SELECT * FROM reservations WHERE id = ?`).get(ID) as Record<string, any>;
   check("webhook stored the booking", !!r && r.guest_phone === "15555550142", `phone ${r?.guest_phone}`);
-  check("net revenue = 6300 - 930 - 300", r.net_revenue === 5070, String(r.net_revenue));
+  check("net revenue is Airbnb's payout, not our own sum", r.net_revenue === 4770, String(r.net_revenue));
+  const plain = { ...event.data.object, financials: { ...event.data.object.financials, host: { ...event.data.object.financials.host, revenue: undefined } } };
+  check("without a payout: 6300 - 930 - 300", mapReservation(plain).net_revenue === 5070);
+  const m = metrics(addDays(today, 1), addDays(today, 3));
+  check("analytics: payout + deductions = guest total", m.netRevenue === 4770 && m.deductions === 1530 && m.grossRevenue === 6300, JSON.stringify(m));
 
   const planned = db.prepare(`SELECT kind, status FROM messages WHERE reservation_id = ? ORDER BY kind`).all(ID) as any[];
   check("confirmation, checkout and review scheduled", planned.map((m) => `${m.kind}:${m.status}`).join(",") === "checkout:scheduled,confirmation:scheduled,review:scheduled", JSON.stringify(planned));

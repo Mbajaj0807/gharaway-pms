@@ -56,8 +56,8 @@ Server setup: [deploy/DEPLOY.md](deploy/DEPLOY.md).
 Every Repull call is logged in `backend/data/pms.sqlite`; calls stop at `REPULL_MONTHLY_CALL_LIMIT`.
 Messages without a phone number wait and go out as soon as one arrives (webhook or typed in on the booking page).
 
-Net revenue = what the guest paid − Airbnb fee − GST. Repull's own `financials.host.revenue` is stored too
-and shown on the booking page when it differs.
+Net revenue = what Airbnb pays the host for the booking (`financials.host.revenue`). Airbnb's deductions have changed over time,
+so it isn't worked out here; guest total − Airbnb fee − GST is only used when the payout is missing.
 
 ## Scripts (backend)
 

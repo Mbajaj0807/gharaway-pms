@@ -45,7 +45,7 @@ export default function Analytics() {
 
   const kpis = [
     ["Net revenue", inrShort(t.netRevenue), change(t.netRevenue, p.netRevenue)],
-    ["Airbnb fee + GST", inrShort(t.deductions), <span className="faint">{t.grossRevenue ? ((t.deductions / t.grossRevenue) * 100).toFixed(1) : 0}% of what guests paid</span>],
+    ["Airbnb fees + taxes", inrShort(t.deductions), <span className="faint">{t.grossRevenue ? ((t.deductions / t.grossRevenue) * 100).toFixed(1) : 0}% of what guests paid</span>],
     ["Occupancy", pct(t.occupancy), change(t.occupancy, p.occupancy, true)],
     ["Avg nightly price", inr(t.avgNightlyPrice), change(t.avgNightlyPrice, p.avgNightlyPrice)],
     ["Avg payout / booking", inr(t.avgPayoutPerStay), <span className="faint">{t.stays} stays</span>],
@@ -56,7 +56,7 @@ export default function Analytics() {
     <>
       <header className="page-head">
         <div>
-          <div className="sub">{span(data.period)} compared with {span(data.previousPeriod)} · INR · net = what guests paid − Airbnb fee − GST</div>
+          <div className="sub">{span(data.period)} compared with {span(data.previousPeriod)} · INR · net = what Airbnb pays you</div>
           <h1>Analytics</h1>
         </div>
         <div className="row">
@@ -102,7 +102,7 @@ export default function Analytics() {
             </div>
             <div className="row" style={{ fontSize: 12, color: "var(--text-2)", gap: 16 }}>
               <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--accent)" }} />Net revenue</span>
-              <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--track)" }} />Airbnb fee + GST</span>
+              <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--track)" }} />Airbnb fees + taxes</span>
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, marginTop: 22 }}>
@@ -112,7 +112,7 @@ export default function Analytics() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div
                 role="img"
-                aria-label="Monthly net revenue with Airbnb fee and GST stacked on top"
+                aria-label="Monthly net revenue with Airbnb fees and taxes stacked on top"
                 style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 220, borderBottom: "1px solid var(--grid-strong)", background: "repeating-linear-gradient(to bottom, transparent 0, transparent 54px, var(--grid) 54px, var(--grid) 55px)", position: "relative" }}
               >
                 {months.map((m, i) => (
@@ -162,7 +162,7 @@ export default function Analytics() {
           <table className="t">
             <thead>
               <tr>
-                <th>Listing</th><th className="r">Net revenue</th><th className="r">Airbnb fee + GST</th><th className="r">Nights</th>
+                <th>Listing</th><th className="r">Net revenue</th><th className="r">Airbnb fees + taxes</th><th className="r">Nights</th>
                 <th className="r">Share of nights</th><th className="r">Avg price</th><th className="r">Avg payout</th><th className="r">Stays</th><th className="r">Avg nights</th>
               </tr>
             </thead>
@@ -200,7 +200,7 @@ export default function Analytics() {
         </div>
       </section>
       <div className="footnote">
-        Net revenue = what guests paid − Airbnb fee − GST, split across the nights of each stay · All 3 listings are one place, so occupancy = nights booked on any listing ÷ (nights − nights the whole place was blocked), counted from your first booking; a listing's share = its nights ÷ those available nights ·
+        Net revenue = what Airbnb pays you, split across the nights of each stay · All 3 listings are one place, so occupancy = nights booked on any listing ÷ (nights − nights the whole place was blocked), counted from your first booking; a listing's share = its nights ÷ those available nights ·
         Avg price = room price after discounts ÷ booked nights · Avg payout = net revenue ÷ stays checking in that period · RevPAR = net revenue ÷ available nights · Cancelled bookings are left out.
       </div>
     </>
