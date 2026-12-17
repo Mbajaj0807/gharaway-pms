@@ -1,6 +1,6 @@
 import { getSetting, setSetting } from "../db.js";
 
-export const KINDS = ["confirmation", "checkin", "wifi", "checkout"] as const;
+export const KINDS = ["confirmation", "checkin", "wifi", "checkout", "review"] as const;
 export type MessageKind = (typeof KINDS)[number];
 
 export interface TemplateConfig {
@@ -19,6 +19,8 @@ export interface MessageSettings {
   language: string;
   /** Local time on check-out day when the checkout reminder goes out. */
   checkoutSendTime: string;
+  /** Local time on the day after check-out when the review request goes out. */
+  reviewSendTime: string;
   /** A booking needs attention when check-in is this many days away and no code was sent. */
   checkinReminderDays: number;
   /** Sent in its own message right after the passcodes. Empty = not sent. */
@@ -34,6 +36,7 @@ const MAX_REPLY = 950;
 export const DEFAULT_SETTINGS: MessageSettings = {
   language: "en",
   checkoutSendTime: "09:00",
+  reviewSendTime: "11:00",
   checkinReminderDays: 2,
   wifi: { name: "", password: "" },
   templates: {
@@ -122,6 +125,20 @@ Once you've checked out, please drop us a quick message confirming that you've l
 Thank you for staying with us! We'd love to host you again. ❤️
 Have a safe journey!`,
     },
+    review: {
+      name: "review_request",
+      enabled: true,
+      body: `Hi {{1}}! 😊
+
+Thank you for staying at GharAway. Your stay ended on {{2}}, and we hope you got home safely.
+
+Could you take a minute to review your stay on Airbnb? Open the Airbnb app, go to Trips, choose your GharAway stay and tap “Write a review”.
+
+If anything wasn't right during your stay, just reply to this message. We'd like to hear about it.
+
+Your hosts,
+Sonia and Manan`,
+    },
   },
 };
 
@@ -131,6 +148,7 @@ export const TEMPLATE_VARIABLES: Record<MessageKind, string[]> = {
   checkin: ["Guest first name", "Check-in date", "Check-out date", "Main gate door code", "Property door code"],
   wifi: ["Guest first name", "Wi-Fi name", "Wi-Fi password"],
   checkout: ["Guest first name", "Check-out date", "Check-out time"],
+  review: ["Guest first name", "Check-out date"],
 };
 
 const mergeTemplates = (base: MessageSettings["templates"], over?: Partial<MessageSettings["templates"]>) =>
@@ -156,7 +174,8 @@ export function saveMessageSettings(patch: Partial<MessageSettings>): MessageSet
     wifi: { name: String(patch.wifi?.name ?? current.wifi.name).trim(), password: String(patch.wifi?.password ?? current.wifi.password).trim() },
     templates: mergeTemplates(current.templates, patch.templates),
   };
-  if (!/^\d{2}:\d{2}$/.test(next.checkoutSendTime)) throw new Error("checkoutSendTime must be HH:MM");
+  for (const k of ["checkoutSendTime", "reviewSendTime"] as const)
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(next[k])) throw new Error(`${k} must be HH:MM`);
   for (const t of Object.values(next.templates))
     if (/^\s*\{\{\d+\}\}|\{\{\d+\}\}\s*$/.test(t.body)) throw new Error(`${t.name}: WhatsApp doesn't allow a message to start or end with a {{number}}`);
   const { button = "", reply = "" } = next.templates.checkin;
@@ -200,5 +219,7 @@ export function buildParams(kind: MessageKind, r: Row, codes: { gate?: string | 
       return [first, wifi.name, wifi.password];
     case "checkout":
       return [first, fmtDate(r.check_out), fmtTime(r.check_out_time, "10:00 AM")];
+    case "review":
+      return [first, fmtDate(r.check_out)];
   }
 }

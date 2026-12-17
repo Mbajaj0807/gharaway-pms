@@ -5,7 +5,7 @@ import { InputError, applyChange, calendarView, closeBookedNights, openWhileBook
 import { config } from "./config.js";
 import { db, getSetting, repullCallsThisMonth } from "./db.js";
 import { discountsView, refreshDiscounts, setLengthOfStay, setPricing, setPromotion } from "./discounts.js";
-import { planMessages, rescheduleCheckouts } from "./messages/plan.js";
+import { planMessages, rescheduleAfterStay } from "./messages/plan.js";
 import { WAITING_FOR_PHONE, sendCheckin, sendDueMessages, sendInstructions, sendMessage } from "./messages/send.js";
 import { KINDS, TEMPLATE_VARIABLES, buildParams, messageSettings, renderBody, saveMessageSettings } from "./messages/templates.js";
 import { backfill, dailyCheck, getReservation, syncAvailability } from "./repull/sync.js";
@@ -263,7 +263,7 @@ api.get("/dashboard", (_req, res) => {
         messageId: m.id,
         guest: m.guest_name,
         listing: ls.get(String(m.listing_id))?.short_name,
-        text: `${m.kind === "confirmation" ? "Booking confirmation" : m.kind === "checkout" ? "Checkout + review" : "Check-in"} · ${m.error ?? "failed"}`,
+        text: `${m.kind === "confirmation" ? "Booking confirmation" : m.kind === "checkout" ? "Checkout reminder" : m.kind === "review" ? "Review request" : "Check-in"} · ${m.error ?? "failed"}`,
       })),
   ];
 
@@ -351,9 +351,9 @@ api.get("/settings", (_req, res) => {
 
 api.put("/settings/messages", (req, res) => {
   try {
-    const before = messageSettings().checkoutSendTime;
+    const before = messageSettings();
     const next = saveMessageSettings(req.body ?? {});
-    if (next.checkoutSendTime !== before) rescheduleCheckouts();
+    if (next.checkoutSendTime !== before.checkoutSendTime || next.reviewSendTime !== before.reviewSendTime) rescheduleAfterStay();
     res.json(next);
   } catch (err) {
     res.status(400).json({ error: (err as Error).message });

@@ -9,6 +9,7 @@ const KINDS = [
   ["checkin", "Check-in · door codes", "Sent by you from the booking page. The codes follow when the guest taps the button"],
   ["wifi", "Wi-Fi details", "Automatic, right after the door codes"],
   ["checkout", "Checkout reminder", "Automatic, on check-out day"],
+  ["review", "Review request", "Automatic, the day after check-out"],
 ] as const;
 
 /** "discover:properties 1, sync:daily 2, ..." -> "setup 9 · sync 7" */
@@ -150,6 +151,10 @@ export default function Settings() {
             <label className="field">
               Checkout message time
               <input className="input num" type="time" value={msg.checkoutSendTime} onChange={(e) => setMsg({ ...msg, checkoutSendTime: e.target.value })} />
+            </label>
+            <label className="field">
+              Review message time
+              <input className="input num" type="time" value={msg.reviewSendTime} onChange={(e) => setMsg({ ...msg, reviewSendTime: e.target.value })} />
             </label>
             <label className="field">
               Remind me to send the door codes

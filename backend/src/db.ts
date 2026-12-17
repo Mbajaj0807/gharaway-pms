@@ -132,7 +132,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS messages (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     reservation_id TEXT NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
-    kind           TEXT NOT NULL CHECK (kind IN ('confirmation', 'checkin', 'wifi', 'checkout')),
+    kind           TEXT NOT NULL CHECK (kind IN ('confirmation', 'checkin', 'wifi', 'checkout', 'review')),
     status         TEXT NOT NULL,  -- scheduled | sending | sent | delivered | read | failed | cancelled
     due_at         TEXT,
     to_phone       TEXT,
@@ -181,12 +181,15 @@ addColumnIfMissing("messages", "with_video", "with_video INTEGER NOT NULL DEFAUL
 addColumnIfMissing("messages", "gate_code", "gate_code TEXT");
 for (const c of ["tap_id", "tapped_at", "reply_status", "reply_wa_id", "reply_at", "reply_error"]) addColumnIfMissing("messages", c, `${c} TEXT`);
 
-// SQLite can't change a CHECK, so older databases get the table rebuilt to allow 'wifi'.
+// SQLite can't change a CHECK, so older databases get the table rebuilt to allow 'wifi' and 'review'.
 const messagesSql = (db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'messages'`).get() as { sql: string }).sql;
-if (!messagesSql.includes("'wifi'")) {
+if (!messagesSql.includes("'review'")) {
   const cols = (db.prepare(`PRAGMA table_info(messages)`).all() as Array<{ name: string }>).map((c) => c.name).join(", ");
-  const next = messagesSql.replace(/CREATE TABLE "?messages"?/, "CREATE TABLE messages_new").replace("'checkin', 'checkout'", "'checkin', 'wifi', 'checkout'");
-  tx(() => db.exec(`${next}; INSERT INTO messages_new (${cols}) SELECT ${cols} FROM messages; DROP TABLE messages; ALTER TABLE messages_new RENAME TO messages;`));
+  const next = messagesSql.replace(/CREATE TABLE "?messages"?/, "CREATE TABLE messages_new").replace(/CHECK \(kind IN \([^)]*\)\)/, "CHECK (kind IN ('confirmation', 'checkin', 'wifi', 'checkout', 'review'))");
+  // Keep counting from the old highest id: a check-in button already sent names its message by id.
+  const seq = (db.prepare(`SELECT seq FROM sqlite_sequence WHERE name = 'messages'`).get() as { seq: number } | undefined)?.seq ?? 0;
+  tx(() => db.exec(`${next}; INSERT INTO messages_new (${cols}) SELECT ${cols} FROM messages; DROP TABLE messages; ALTER TABLE messages_new RENAME TO messages;
+    DELETE FROM sqlite_sequence WHERE name = 'messages'; INSERT INTO sqlite_sequence (name, seq) VALUES ('messages', ${Number(seq)});`));
 }
 db.exec(`
   CREATE INDEX IF NOT EXISTS messages_due ON messages (status, due_at);

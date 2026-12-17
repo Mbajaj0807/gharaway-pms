@@ -81,6 +81,7 @@ export const KIND_LABEL: Record<string, string> = {
   checkin: "Check-in · door codes",
   wifi: "Wi-Fi details",
   checkout: "Checkout reminder",
+  review: "Review request",
 };
 
 /** Visual state of one message row (or none). */
@@ -118,11 +119,11 @@ export function messageState(m: Json | undefined): { tone: "ok" | "warn" | "bad"
 
 const TONE_COLOR = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)", idle: "var(--idle)" };
 
-/** Three dots: confirmation, check-in, checkout. */
+/** One dot per message. */
 export function MessageDots({ messages }: { messages: Record<string, Json> }) {
   return (
     <span style={{ display: "inline-flex", gap: 6 }}>
-      {(["confirmation", "checkin", "wifi", "checkout"] as const).map((k) => {
+      {(["confirmation", "checkin", "wifi", "checkout", "review"] as const).map((k) => {
         const s = messageState(messages?.[k]);
         return <span key={k} className="dot" title={`${KIND_LABEL[k]}: ${s.label}`} style={{ color: TONE_COLOR[s.tone], width: 8, height: 8 }} />;
       })}

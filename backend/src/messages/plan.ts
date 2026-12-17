@@ -1,13 +1,19 @@
 import { db, getSetting } from "../db.js";
-import { localDate, zonedToUtc } from "../time.js";
-import { messageSettings } from "./templates.js";
+import { addDays, localDate, zonedToUtc } from "../time.js";
+import { messageSettings, type MessageSettings } from "./templates.js";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+const AFTER_STAY = ["checkout", "review"] as const;
+
+const dueAt = (kind: (typeof AFTER_STAY)[number], checkOut: string, s: MessageSettings) =>
+  kind === "checkout" ? zonedToUtc(checkOut, s.checkoutSendTime) : zonedToUtc(addDays(checkOut, 1), s.reviewSendTime);
 
 /**
  * Keep a booking's automatic messages in step with the booking:
  * - confirmation: sent right away for bookings made after the app was set up
- * - checkout + review: on check-out day at the configured time
+ * - checkout reminder: on check-out day at the configured time
+ * - review request: the day after check-out at the configured time
  * - check-in: never automatic; the host sends it with the door code
  * Cancelled bookings get their pending messages cancelled.
  */
@@ -46,24 +52,26 @@ export function planMessages(r: Row | undefined, _ctx: { isNew: boolean; source:
     db.prepare(`INSERT OR IGNORE INTO messages (reservation_id, kind, status, due_at) VALUES (?, 'confirmation', 'scheduled', ?)`).run(r.id, now);
   }
 
-  const checkoutDue = zonedToUtc(r.check_out, settings.checkoutSendTime);
-  if (existing.get("checkout") === "scheduled") {
-    db.prepare(`UPDATE messages SET due_at = ? WHERE reservation_id = ? AND kind = 'checkout' AND status = 'scheduled'`).run(checkoutDue, r.id);
-  } else if (settings.templates.checkout.enabled && !existing.has("checkout") && checkoutDue > now) {
-    db.prepare(`INSERT OR IGNORE INTO messages (reservation_id, kind, status, due_at) VALUES (?, 'checkout', 'scheduled', ?)`).run(r.id, checkoutDue);
+  for (const kind of AFTER_STAY) {
+    const due = dueAt(kind, r.check_out, settings);
+    if (existing.get(kind) === "scheduled") {
+      db.prepare(`UPDATE messages SET due_at = ? WHERE reservation_id = ? AND kind = ? AND status = 'scheduled'`).run(due, r.id, kind);
+    } else if (settings.templates[kind].enabled && !existing.has(kind) && due > now) {
+      db.prepare(`INSERT OR IGNORE INTO messages (reservation_id, kind, status, due_at) VALUES (?, ?, 'scheduled', ?)`).run(r.id, kind, due);
+    }
   }
 }
 
-/** After the send time setting changes, move every pending checkout message. */
-export function rescheduleCheckouts(): number {
-  const { checkoutSendTime } = messageSettings();
+/** After a send time setting changes, move every pending checkout reminder and review request. */
+export function rescheduleAfterStay(): number {
+  const settings = messageSettings();
   const rows = db
     .prepare(
-      `SELECT m.id, r.check_out FROM messages m JOIN reservations r ON r.id = m.reservation_id
-       WHERE m.kind = 'checkout' AND m.status = 'scheduled'`,
+      `SELECT m.id, m.kind, r.check_out FROM messages m JOIN reservations r ON r.id = m.reservation_id
+       WHERE m.kind IN ('checkout', 'review') AND m.status = 'scheduled'`,
     )
-    .all() as Array<{ id: number; check_out: string }>;
+    .all() as Array<{ id: number; kind: (typeof AFTER_STAY)[number]; check_out: string }>;
   const upd = db.prepare(`UPDATE messages SET due_at = ? WHERE id = ?`);
-  for (const row of rows) upd.run(zonedToUtc(row.check_out, checkoutSendTime), row.id);
+  for (const row of rows) upd.run(dueAt(row.kind, row.check_out, settings), row.id);
   return rows.length;
 }

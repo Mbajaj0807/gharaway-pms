@@ -1,5 +1,5 @@
 import { db } from "../db.js";
-import { localDate } from "../time.js";
+import { addDays, localDate } from "../time.js";
 import { checkinVideoLink } from "../video.js";
 import { normalisePhone, sendTemplate, sendText } from "../whatsapp/client.js";
 import { buildParams, messageSettings, renderBody, templateParams, type MessageKind } from "./templates.js";
@@ -8,6 +8,8 @@ type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-exp
 
 const MAX_ATTEMPTS = 3;
 const RETRY_MINUTES = 5;
+/** Airbnb takes reviews for 14 days after check-out. */
+const REVIEW_DAYS = 14;
 /** Start of the check-in button's payload; the message id follows. */
 const TAP = "checkin:";
 
@@ -22,8 +24,16 @@ export async function sendMessage(id: number): Promise<Row> {
   const kind = m.kind as MessageKind;
   const template = settings.templates[kind];
 
-  if (r.status !== "confirmed") {
-    db.prepare(`UPDATE messages SET status = 'cancelled', error = 'Booking is not confirmed' WHERE id = ?`).run(id);
+  const skip =
+    r.status !== "confirmed"
+      ? "Booking is not confirmed"
+      : (kind === "checkout" || kind === "review") && !template.enabled
+        ? "Switched off in Settings"
+        : kind === "review" && localDate() > addDays(r.check_out, REVIEW_DAYS)
+          ? "Too late to review on Airbnb"
+          : null;
+  if (skip) {
+    db.prepare(`UPDATE messages SET status = 'cancelled', error = ? WHERE id = ?`).run(skip, id);
     return db.prepare(`SELECT * FROM messages WHERE id = ?`).get(id) as Row;
   }
 
