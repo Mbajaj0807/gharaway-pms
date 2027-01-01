@@ -147,6 +147,25 @@ export default function Settings() {
           {mode === "not-configured" && (
             <div className="notice warn">Add WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID to backend/.env.</div>
           )}
+          <label className="field">
+            New booking alerts go to (one phone number per line, with country code)
+            <textarea
+              className="textarea num"
+              rows={3}
+              placeholder="+91 98765 43210"
+              value={msg.hosts.phones.join("\n")}
+              onChange={(e) => setMsg({ ...msg, hosts: { phones: e.target.value.split("\n") } })}
+            />
+          </label>
+          <div className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+            <div>
+              <div style={{ fontWeight: 500 }}>Send messages to guests</div>
+              <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>
+                {msg.guestMessages ? "Guests get the messages switched on below." : "Off: guests get nothing from this app, including door codes. Only the alerts above are sent."}
+              </div>
+            </div>
+            <button className={`switch${msg.guestMessages ? " on" : ""}`} role="switch" aria-checked={msg.guestMessages} aria-label="Send messages to guests" onClick={() => setMsg({ ...msg, guestMessages: !msg.guestMessages })} />
+          </div>
           <div className="row" style={{ gap: 16 }}>
             <label className="field">
               Checkout message time

@@ -157,6 +157,21 @@ db.exec(`
     UNIQUE (reservation_id, kind)
   );
 
+  -- "New booking" alerts to the hosts' own phones: one row per booking and phone.
+  CREATE TABLE IF NOT EXISTS host_alerts (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    reservation_id TEXT NOT NULL REFERENCES reservations(id) ON DELETE CASCADE,
+    phone          TEXT NOT NULL,
+    status         TEXT NOT NULL,  -- scheduled | sending | sent | delivered | read | failed | cancelled
+    due_at         TEXT,
+    body           TEXT,
+    wa_message_id  TEXT,
+    error          TEXT,
+    attempts       INTEGER NOT NULL DEFAULT 0,
+    sent_at        TEXT,
+    UNIQUE (reservation_id, phone)
+  );
+
   -- Devices that are logged in. They stay logged in until they log out or the password changes.
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,

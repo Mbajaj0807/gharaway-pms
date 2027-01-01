@@ -30,10 +30,10 @@ export default function Dashboard() {
     }
   };
 
-  const retry = async (id: number) => {
+  const retry = async (id: number, what = "messages") => {
     try {
-      const r = await api(`/messages/${id}/retry`, { method: "POST" });
-      toast(r.status === "failed" ? `Still failing: ${r.error}` : "Message sent");
+      const r = await api(`/${what}/${id}/retry`, { method: "POST" });
+      toast(r.status !== "sent" ? `Still failing: ${r.error}` : "Message sent");
       await reload();
     } catch (err) {
       toast((err as Error).message);
@@ -93,7 +93,7 @@ export default function Dashboard() {
           {data.attention.length === 0 && <div className="empty">Nothing needs you right now. Door codes, failed messages and missing numbers show up here.</div>}
           {data.attention.map((a: Json, i: number) => (
             <div className="list-row" key={i}>
-              <span className={`tl-icon ${a.type === "failed" ? "bad" : "warn"}`}>{a.type === "door_code" || a.type === "not_tapped" ? Icon.key : Icon.alert}</span>
+              <span className={`tl-icon ${a.type === "failed" || a.type === "host_alert" ? "bad" : "warn"}`}>{a.type === "door_code" || a.type === "not_tapped" ? Icon.key : Icon.alert}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 500 }}>
                   {a.guest} <span className="muted" style={{ fontWeight: 400 }}>· {a.listing}</span>
@@ -104,6 +104,7 @@ export default function Dashboard() {
               {a.type === "not_tapped" && <a className="btn small" href={`#/reservations/${a.reservationId}`}>Open booking</a>}
               {a.type === "calendar" && <a className="btn small" href="#/calendar">Open calendar</a>}
               {a.type === "no_phone" && <a className="btn small" href={`#/reservations/${a.reservationId}`}>Add number</a>}
+              {a.type === "host_alert" && <button className="btn small" onClick={() => retry(a.messageId, "host-alerts")}>Retry</button>}
               {a.type === "failed" && (
                 <button className="btn small" onClick={() => retry(a.messageId)}>Retry</button>
               )}

@@ -6,6 +6,7 @@
  *   npm run whatsapp -- templates             send our text templates to Meta for approval
  */
 import { config } from "../src/config.js";
+import { HOST_TEMPLATE, hostParams } from "../src/messages/hosts.js";
 import { KINDS, messageSettings, templateParams } from "../src/messages/templates.js";
 import { normalisePhone } from "../src/whatsapp/client.js";
 import { askHidden } from "./prompt.js";
@@ -28,7 +29,7 @@ async function meta(method: string, path: string, body?: unknown): Promise<any> 
 }
 
 // Examples for Meta's reviewers: never a real guest.
-const SAMPLE = { guest_first_name: "Asha", check_in: "2027-01-15", check_out: "2027-01-17", check_in_time: "12:00", check_out_time: "10:00" };
+const SAMPLE = { guest_first_name: "Asha", check_in: "2027-01-15", check_out: "2027-01-17", check_in_time: "12:00", check_out_time: "10:00", guest_name: "Asha Example", nights: 2, guests: 3, net_revenue: 5400, currency: "INR", confirmation_code: "HMEXAMPLE1" };
 
 async function listTemplates(): Promise<Array<{ name: string; language: string; status: string; category: string }>> {
   return (await meta("GET", `${businessAccountId}/message_templates?fields=name,language,status,category&limit=200`)).data ?? [];
@@ -41,7 +42,7 @@ async function check() {
   if (!numbers.some((x: any) => x.id === phoneNumberId)) throw new Error("WHATSAPP_PHONE_NUMBER_ID doesn't belong to WHATSAPP_BUSINESS_ACCOUNT_ID");
   const there = await listTemplates();
   const s = messageSettings();
-  for (const name of KINDS.filter((k) => k !== "wifi").map((k) => s.templates[k].name)) {
+  for (const name of [...KINDS.filter((k) => k !== "wifi").map((k) => s.templates[k].name), HOST_TEMPLATE.name]) {
     const t = there.find((x) => x.name === name && x.language === s.language);
     console.log(`Template:  ${name}: ${t ? `${t.status} (${t.category})` : "not created yet"}`);
   }
@@ -73,9 +74,10 @@ async function templates() {
   const s = messageSettings();
   const there = await listTemplates();
   let failed = false;
-  for (const kind of KINDS) {
-    if (kind === "wifi") continue; // sent as a reply, which needs no template
-    const t = s.templates[kind];
+  const all: Array<{ name: string; body: string; button?: string; example: string[] }> = KINDS.filter((k) => k !== "wifi") // sent as a reply, which needs no template
+    .map((k) => ({ ...s.templates[k], example: templateParams(k, SAMPLE, s.templates[k].body) }));
+  all.push({ ...HOST_TEMPLATE, example: hostParams(SAMPLE, "Test Listing One") });
+  for (const t of all) {
     const old = there.find((x) => x.name === t.name && x.language === s.language);
     if (old) {
       console.log(`${t.name}: already there, ${old.status}`);
@@ -87,7 +89,7 @@ async function templates() {
         language: s.language,
         category: "UTILITY",
         components: [
-          { type: "BODY", text: t.body, example: { body_text: [templateParams(kind, SAMPLE, t.body)] } },
+          { type: "BODY", text: t.body, example: { body_text: [t.example] } },
           ...(t.button ? [{ type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: t.button }] }] : []),
         ],
       });

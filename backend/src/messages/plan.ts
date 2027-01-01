@@ -1,5 +1,6 @@
 import { db, getSetting } from "../db.js";
 import { addDays, localDate, zonedToUtc } from "../time.js";
+import { planHostAlerts } from "./hosts.js";
 import { messageSettings, type MessageSettings } from "./templates.js";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -15,6 +16,7 @@ const dueAt = (kind: (typeof AFTER_STAY)[number], checkOut: string, s: MessageSe
  * - checkout reminder: on check-out day at the configured time
  * - review request: the day after check-out at the configured time
  * - check-in: never automatic; the host sends it with the door code
+ * With guest messages off, none of these are planned. The hosts' own alert is planned either way.
  * Cancelled bookings get their pending messages cancelled.
  */
 export function planMessages(r: Row | undefined, _ctx: { isNew: boolean; source: "webhook" | "sync" }): void {
@@ -29,7 +31,9 @@ export function planMessages(r: Row | undefined, _ctx: { isNew: boolean; source:
   }
   if (r.status !== "confirmed") return;
 
+  planHostAlerts(r);
   const settings = messageSettings();
+  if (!settings.guestMessages) return;
   const today = localDate();
   const now = new Date().toISOString();
   const existing = new Map(

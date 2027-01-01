@@ -15,7 +15,7 @@ export default function Booking({ id }: { id: string }) {
   if (!r) return <Loading error={error} />;
   const checkin = r.messages?.checkin;
   const codeSent = checkin && ["sent", "delivered", "read"].includes(checkin.status);
-  const canSend = r.status === "confirmed" && gate.length >= 3 && code.length >= 3 && !sending;
+  const canSend = r.guestMessages && r.status === "confirmed" && gate.length >= 3 && code.length >= 3 && !sending;
 
   const send = async () => {
     setSending(true);
@@ -82,7 +82,9 @@ export default function Booking({ id }: { id: string }) {
                 Arrives {longDate(r.check_in)} {r.check_in_time ? `· from ${time12(r.check_in_time)}` : ""}
               </span>
             </div>
-            {codeSent ? (
+            {!r.guestMessages ? (
+              <div className="notice warn">Messages to guests are switched off in Settings, so the app won't send door codes. Send them to the guest yourself.</div>
+            ) : codeSent ? (
               <div className="notice">
                 {checkin.gate_code && <>Main gate <span className="num" style={{ color: "var(--text)" }}>{checkin.gate_code}#</span> and </>}
                 door <span className="num" style={{ color: "var(--text)" }}>{checkin.passcode}#</span> · {messageState(checkin).label}.
@@ -104,7 +106,7 @@ export default function Booking({ id }: { id: string }) {
                     value={value}
                     onChange={(e) => set(e.target.value.replace(/[\s#]/g, ""))}
                     onKeyDown={(e) => e.key === "Enter" && canSend && send()}
-                    disabled={r.status !== "confirmed"}
+                    disabled={r.status !== "confirmed" || !r.guestMessages}
                   />
                 </label>
               ))}
@@ -112,13 +114,28 @@ export default function Booking({ id }: { id: string }) {
                 {sending ? "Sending…" : codeSent ? "Send again" : "Send on WhatsApp"}
               </button>
             </div>
-            {r.lastGateCode && gate !== r.lastGateCode && r.status === "confirmed" && (
+            {r.guestMessages && r.lastGateCode && gate !== r.lastGateCode && r.status === "confirmed" && (
               <button className="btn small ghost" style={{ alignSelf: "flex-start" }} onClick={() => setGate(r.lastGateCode)}>Use the last main gate door code ({r.lastGateCode})</button>
             )}
-            {!r.phone && r.status === "confirmed" && (
+            {r.guestMessages && !r.phone && r.status === "confirmed" && (
               <div className="notice warn">No WhatsApp number for this guest yet. Add it below and the message goes out right away.</div>
             )}
           </section>
+
+          {r.hostAlerts.length > 0 && (
+            <section className="card card-pad" aria-labelledby="alerts">
+              <h2 id="alerts" style={{ marginBottom: 8 }}>New booking alerts</h2>
+              {r.hostAlerts.map((a: Json) => {
+                const s = messageState(a);
+                return (
+                  <div className="kv" key={a.id}>
+                    <span className="num">{maskPhone(a.phone)}</span>
+                    <span>{s.label}{s.detail ? ` · ${s.detail}` : ""}</span>
+                  </div>
+                );
+              })}
+            </section>
+          )}
 
           {/* Messages timeline */}
           <section className="card" aria-labelledby="msgs">
@@ -149,7 +166,7 @@ export default function Booking({ id }: { id: string }) {
                         {!m && ` · ${auto}`}
                       </div>
                     </div>
-                    {m && (m.status === "failed" || m.reply_status === "failed" || (m.status === "scheduled" && m.error && r.phone)) && (
+                    {m && (m.status === "failed" || m.reply_status === "failed" || (m.status === "scheduled" && m.error && r.phone)) && r.guestMessages && (
                       <button
                         className="btn small"
                         onClick={(e) => {

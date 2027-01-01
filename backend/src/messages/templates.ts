@@ -1,4 +1,5 @@
 import { getSetting, setSetting } from "../db.js";
+import { normalisePhone } from "../whatsapp/client.js";
 
 export const KINDS = ["confirmation", "checkin", "wifi", "checkout", "review"] as const;
 export type MessageKind = (typeof KINDS)[number];
@@ -17,6 +18,10 @@ export interface TemplateConfig {
 
 export interface MessageSettings {
   language: string;
+  /** Off: guests get nothing from this app, and the WhatsApp number is only for alerts to the hosts. */
+  guestMessages: boolean;
+  /** Phones that get an alert for each new booking. Empty = no alerts. */
+  hosts: { phones: string[] };
   /** Local time on check-out day when the checkout reminder goes out. */
   checkoutSendTime: string;
   /** Local time on the day after check-out when the review request goes out. */
@@ -35,6 +40,8 @@ const MAX_REPLY = 950;
 // taps it they have written to us, and for 24 hours we can answer with any text: the codes, then the Wi-Fi.
 export const DEFAULT_SETTINGS: MessageSettings = {
   language: "en",
+  guestMessages: false,
+  hosts: { phones: [] },
   checkoutSendTime: "09:00",
   reviewSendTime: "11:00",
   checkinReminderDays: 2,
@@ -174,6 +181,14 @@ export function saveMessageSettings(patch: Partial<MessageSettings>): MessageSet
     wifi: { name: String(patch.wifi?.name ?? current.wifi.name).trim(), password: String(patch.wifi?.password ?? current.wifi.password).trim() },
     templates: mergeTemplates(current.templates, patch.templates),
   };
+  next.guestMessages = next.guestMessages === true;
+  next.hosts = {
+    phones: [...new Set((patch.hosts?.phones ?? current.hosts.phones).map((p) => String(p).trim()).filter(Boolean).map((p) => {
+      const phone = normalisePhone(p);
+      if (!phone) throw new Error(`${p} doesn't look like a phone number (include the country code)`);
+      return phone;
+    }))],
+  };
   for (const k of ["checkoutSendTime", "reviewSendTime"] as const)
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(next[k])) throw new Error(`${k} must be HH:MM`);
   for (const t of Object.values(next.templates))
@@ -184,6 +199,10 @@ export function saveMessageSettings(patch: Partial<MessageSettings>): MessageSet
   if (!reply.includes("{{4}}") || !reply.includes("{{5}}")) throw new Error("The check-in reply must include both door codes, {{4}} and {{5}}");
   if (reply.length > MAX_REPLY) throw new Error(`The check-in reply can have up to ${MAX_REPLY} characters, so it fits with the video`);
   setSetting("messages", next);
+  // Switching something on is for bookings from now on, not for everything that came in while it was off.
+  const now = new Date().toISOString();
+  if (next.guestMessages && !current.guestMessages) setSetting("automation_since", now);
+  if (next.hosts.phones.length && !current.hosts.phones.length) setSetting("host_alerts_since", now);
   return next;
 }
 
@@ -191,7 +210,7 @@ export function renderBody(body: string, params: string[]): string {
   return body.replace(/\{\{(\d+)\}\}/g, (_, n) => params[Number(n) - 1] ?? `{{${n}}}`);
 }
 
-const fmtDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+export const fmtDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 const fmtTime = (t: string | null | undefined, fallback: string) => {
   if (!t) return fallback;
