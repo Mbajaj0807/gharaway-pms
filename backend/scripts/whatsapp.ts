@@ -29,7 +29,7 @@ async function meta(method: string, path: string, body?: unknown): Promise<any> 
 }
 
 // Examples for Meta's reviewers: never a real guest.
-const SAMPLE = { guest_first_name: "Asha", check_in: "2027-01-15", check_out: "2027-01-17", check_in_time: "12:00", check_out_time: "10:00", guest_name: "Asha Example", nights: 2, guests: 3, net_revenue: 5400, currency: "INR", confirmation_code: "HMEXAMPLE1" };
+const SAMPLE = { guest_first_name: "Asha", check_in: "2027-01-15", check_out: "2027-01-17", check_in_time: "12:00", check_out_time: "10:00", guest_name: "Asha Example", nights: 2, guests: 3, net_revenue: 5400, currency: "INR" };
 
 async function listTemplates(): Promise<Array<{ name: string; language: string; status: string; category: string }>> {
   return (await meta("GET", `${businessAccountId}/message_templates?fields=name,language,status,category&limit=200`)).data ?? [];
@@ -76,7 +76,7 @@ async function templates() {
   let failed = false;
   const all: Array<{ name: string; body: string; button?: string; example: string[] }> = KINDS.filter((k) => k !== "wifi") // sent as a reply, which needs no template
     .map((k) => ({ ...s.templates[k], example: templateParams(k, SAMPLE, s.templates[k].body) }));
-  all.push({ ...HOST_TEMPLATE, example: hostParams(SAMPLE, "Test Listing One") });
+  all.push({ ...HOST_TEMPLATE, example: hostParams(SAMPLE, "Test Listing One", 12900) });
   for (const t of all) {
     const old = there.find((x) => x.name === t.name && x.language === s.language);
     if (old) {

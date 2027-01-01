@@ -45,7 +45,7 @@ Server setup: [deploy/DEPLOY.md](deploy/DEPLOY.md).
 | What | When | Repull calls |
 | --- | --- | --- |
 | New booking | `reservation.created` webhook: stored, confirmation sent at once, checkout and review messages scheduled | 0 (1 only if the webhook has no phone) |
-| New booking alert | Every phone listed in Settings gets the booking's details on WhatsApp, within a minute | 0 |
+| New booking alert | Every phone listed in Settings gets the booking's details, the payout and the running balance on WhatsApp, within a minute | 0 |
 | Changed booking | `reservation.updated`: merged; full booking fetched only if dates or price changed | 0–1 |
 | Cancelled booking | `reservation.cancelled`: pending messages cancelled | 0 |
 | Door codes | You type them on the booking page; the guest gets a button, and tapping it sends the codes, video and Wi-Fi | 0 |
