@@ -13,6 +13,7 @@ const REVIEW_DAYS = 14;
 /** Start of the check-in button's payload; the message id follows. */
 const TAP = "checkin:";
 
+export const GUEST_MESSAGES_OFF = "Guest messages are switched off in Settings";
 export const WAITING_FOR_PHONE = "Waiting for the guest's phone number";
 
 /** Send one message row now. Returns the updated row. */
@@ -27,6 +28,8 @@ export async function sendMessage(id: number): Promise<Row> {
   const skip =
     r.status !== "confirmed"
       ? "Booking is not confirmed"
+      : !settings.guestMessages
+        ? GUEST_MESSAGES_OFF
       : (kind === "checkout" || kind === "review") && !template.enabled
         ? "Switched off in Settings"
         : kind === "review" && localDate() > addDays(r.check_out, REVIEW_DAYS)
@@ -111,6 +114,7 @@ function cleanCode(raw: string, which: string): string {
 
 /** Host typed the door codes: send the guest the button. The codes wait here until it's tapped. */
 export async function sendCheckin(reservationId: string, gateCode: string, passcode: string): Promise<Row> {
+  if (!messageSettings().guestMessages) throw new Error(GUEST_MESSAGES_OFF);
   const gate = cleanCode(gateCode, "main gate");
   const code = cleanCode(passcode, "property door");
   const r = db.prepare(`SELECT status FROM reservations WHERE id = ?`).get(reservationId) as Row | undefined;
@@ -140,6 +144,7 @@ export async function handleTap(payload: string, tapId: string, note: (text: str
   if (!m || m.kind !== "checkin" || !m.gate_code || !m.passcode || !m.to_phone) return note("Not a check-in button this app knows. Nothing sent", false);
   if (m.status !== "confirmed") return note("The booking is cancelled, so no door codes were sent", false);
   if (m.check_out < localDate()) return note("The stay is over, so no door codes were sent", false);
+  if (!messageSettings().guestMessages) return note(`${GUEST_MESSAGES_OFF}, so no door codes were sent`, false);
   const first = db.prepare(`UPDATE messages SET tap_id = ?, tapped_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND tap_id IS NOT ?`).run(tapId, id, tapId);
   if (!first.changes) return note("Already answered: WhatsApp sent this tap again");
   await sendInstructions(id, true, note);
@@ -209,6 +214,13 @@ export function applyWhatsAppStatus(waId: string, status: string, timestamp: str
       console.error(`[whatsapp] door codes for message ${reply.id} failed with the video (${error ?? "no reason given"}); sending them as text`);
       void sendInstructions(reply.id, false).catch((err) => console.error(`[whatsapp] ${(err as Error).message}`));
     } else db.prepare(`UPDATE messages SET reply_status = 'failed', reply_error = ? WHERE id = ?`).run(error ?? "WhatsApp reported failure", reply.id);
+    return;
+  }
+
+  const alert = db.prepare(`SELECT id, status FROM host_alerts WHERE wa_message_id = ?`).get(waId) as Row | undefined;
+  if (alert) {
+    if (status === "failed" || order.indexOf(status) > order.indexOf(alert.status))
+      db.prepare(`UPDATE host_alerts SET status = ?, error = ? WHERE id = ?`).run(status, status === "failed" ? (error ?? "WhatsApp reported failure") : null, alert.id);
     return;
   }
 

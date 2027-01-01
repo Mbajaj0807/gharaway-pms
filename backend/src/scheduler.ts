@@ -1,5 +1,6 @@
 import { syncBlocks, tonightPrice } from "./automation.js";
 import { getSetting } from "./db.js";
+import { sendDueHostAlerts } from "./messages/hosts.js";
 import { sendDueMessages } from "./messages/send.js";
 import { dailyCheck, syncAvailability } from "./repull/sync.js";
 import { localDate, localTime } from "./time.js";
@@ -8,11 +9,12 @@ const DAILY_AT = "03:00";
 const WEEK_MS = 7 * 86_400_000;
 let busy = false;
 
-/** Runs every minute: due WhatsApp messages, tonight's price, closing nights booked on another listing, the 03:00 daily check, the weekly availability check. */
+/** Runs every minute: due host alerts and WhatsApp messages, tonight's price, closing nights booked on another listing, the 03:00 daily check, the weekly availability check. */
 async function tick(): Promise<void> {
   if (busy) return;
   busy = true;
   try {
+    await sendDueHostAlerts();
     await sendDueMessages();
 
     const now = new Date();

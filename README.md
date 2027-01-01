@@ -45,6 +45,7 @@ Server setup: [deploy/DEPLOY.md](deploy/DEPLOY.md).
 | What | When | Repull calls |
 | --- | --- | --- |
 | New booking | `reservation.created` webhook: stored, confirmation sent at once, checkout and review messages scheduled | 0 (1 only if the webhook has no phone) |
+| New booking alert | Every phone listed in Settings gets the booking's details, the payout and the running balance on WhatsApp, within a minute | 0 |
 | Changed booking | `reservation.updated`: merged; full booking fetched only if dates or price changed | 0–1 |
 | Cancelled booking | `reservation.cancelled`: pending messages cancelled | 0 |
 | Door codes | You type them on the booking page; the guest gets a button, and tapping it sends the codes, video and Wi-Fi | 0 |
@@ -54,6 +55,8 @@ Server setup: [deploy/DEPLOY.md](deploy/DEPLOY.md).
 | Blocked nights | Weekly, availability per listing for 180 days | 3 |
 
 Every Repull call is logged in `backend/data/pms.sqlite`; calls stop at `REPULL_MONTHLY_CALL_LIMIT`.
+Guest messages are off until switched on in Settings. While off, guests get nothing (no confirmation, door codes, Wi-Fi, checkout or review
+message) and the WhatsApp number is only used for the alerts to the hosts.
 Messages without a phone number wait and go out as soon as one arrives (webhook or typed in on the booking page).
 
 Net revenue = what Airbnb pays the host for the booking (`financials.host.revenue`). Airbnb's deductions have changed over time,

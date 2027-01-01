@@ -15,7 +15,8 @@ Object.assign(process.env, {
 
 /** Call once the test has finished changing process.env: it loads the app's settings. */
 export async function addTestListings(): Promise<void> {
-  const { db } = await import("../src/db.js");
+  const { db, setSetting } = await import("../src/db.js");
+  setSetting("messages", { guestMessages: true });
   const add = db.prepare(`INSERT INTO listings (id, name, short_name, color) VALUES (?, ?, ?, ?)`);
   add.run("1", "Test Listing One", "One", "#FC642D");
   add.run("2", "Test Listing Two", "Two", "#FF385C");

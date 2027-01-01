@@ -5,8 +5,9 @@ import { InputError, applyChange, calendarView, closeBookedNights, openWhileBook
 import { config } from "./config.js";
 import { db, getSetting, repullCallsThisMonth } from "./db.js";
 import { discountsView, refreshDiscounts, setLengthOfStay, setPricing, setPromotion } from "./discounts.js";
+import { retryHostAlert } from "./messages/hosts.js";
 import { planMessages, rescheduleAfterStay } from "./messages/plan.js";
-import { WAITING_FOR_PHONE, sendCheckin, sendDueMessages, sendInstructions, sendMessage } from "./messages/send.js";
+import { GUEST_MESSAGES_OFF, WAITING_FOR_PHONE, sendCheckin, sendDueMessages, sendInstructions, sendMessage } from "./messages/send.js";
 import { KINDS, TEMPLATE_VARIABLES, buildParams, messageSettings, renderBody, saveMessageSettings } from "./messages/templates.js";
 import { backfill, dailyCheck, getReservation, syncAvailability } from "./repull/sync.js";
 import { addDays, localDate } from "./time.js";
@@ -139,7 +140,8 @@ api.get("/reservations/:id", (req, res) => {
   const { button, reply } = settings.templates.checkin;
   const checkinReply = { button, body: renderBody(reply ?? "", buildParams("checkin", r, codes)) };
   const lastGate = db.prepare(`SELECT gate_code FROM messages WHERE gate_code IS NOT NULL ORDER BY due_at DESC LIMIT 1`).get() as Row | undefined;
-  res.json({ ...shape(r, listing, msgs), hasCheckinVideo: checkinVideo() !== null, lastGateCode: lastGate?.gate_code ?? null, listing, previews, checkinReply });
+  const hostAlerts = db.prepare(`SELECT id, phone, status, error, sent_at FROM host_alerts WHERE reservation_id = ? ORDER BY id`).all(r.id);
+  res.json({ ...shape(r, listing, msgs), guestMessages: settings.guestMessages, hostAlerts, hasCheckinVideo: checkinVideo() !== null, lastGateCode: lastGate?.gate_code ?? null, listing, previews, checkinReply });
 });
 
 api.patch("/reservations/:id", (req, res) => {
@@ -172,6 +174,7 @@ api.post(
   "/messages/:id/retry",
   wrap(async (req, res) => {
     const id = Number(req.params.id);
+    if (!messageSettings().guestMessages) return void res.status(400).json({ error: GUEST_MESSAGES_OFF });
     const reply = db.prepare(`SELECT m.reply_status, m.reply_error, r.status FROM messages m JOIN reservations r ON r.id = m.reservation_id WHERE m.id = ?`).get(id) as Row | undefined;
     if (reply?.reply_status === "failed") {
       if (reply.status !== "confirmed") return void res.status(400).json({ error: "Booking is not confirmed" });
@@ -180,6 +183,15 @@ api.post(
     }
     db.prepare(`UPDATE messages SET status = 'scheduled', attempts = 0, due_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status IN ('failed', 'scheduled')`).run(id);
     res.json(await sendMessage(id));
+  }),
+);
+
+api.post(
+  "/host-alerts/:id/retry",
+  wrap(async (req, res) => {
+    const a = await retryHostAlert(Number(req.params.id));
+    if (!a) return void res.status(400).json({ error: "This alert can't be sent again" });
+    res.json(a);
   }),
 );
 
@@ -228,18 +240,15 @@ api.get("/dashboard", (_req, res) => {
     )
     .all(today, today) as Row[];
 
+  const lostAlerts = db
+    .prepare(
+      `SELECT a.*, r.guest_name, r.listing_id FROM host_alerts a JOIN reservations r ON r.id = a.reservation_id
+       WHERE a.status = 'failed' AND r.status = 'confirmed' AND r.check_out >= ? ORDER BY a.id`,
+    )
+    .all(today) as Row[];
+
   const tonight = automationSettings().tonight.enabled ? getSetting<{ date: string; status: string; detail: string | null } | null>("tonight_run", null) : null;
-  const attention = [
-    ...[...openWhileBooked()].map(([id, dates]) => ({
-      type: "calendar",
-      reservationId: null,
-      guest: "Booked nights still open",
-      listing: ls.get(id)?.short_name,
-      text: `${dates.length} night${dates.length === 1 ? "" : "s"} could be double-booked`,
-    })),
-    ...(tonight?.date === today && tonight.status === "failed"
-      ? [{ type: "calendar", reservationId: null, guest: "Tonight's price didn't change", listing: "all listings", text: tonight.detail ?? "" }]
-      : []),
+  const guestAttention = () => [
     ...needCode.map((r) => ({
       type: "door_code",
       reservationId: r.id,
@@ -265,6 +274,28 @@ api.get("/dashboard", (_req, res) => {
         listing: ls.get(String(m.listing_id))?.short_name,
         text: `${m.kind === "confirmation" ? "Booking confirmation" : m.kind === "checkout" ? "Checkout reminder" : m.kind === "review" ? "Review request" : "Check-in"} · ${m.error ?? "failed"}`,
       })),
+  ];
+  const attention = [
+    ...[...openWhileBooked()].map(([id, dates]) => ({
+      type: "calendar",
+      reservationId: null,
+      guest: "Booked nights still open",
+      listing: ls.get(id)?.short_name,
+      text: `${dates.length} night${dates.length === 1 ? "" : "s"} could be double-booked`,
+    })),
+    ...(tonight?.date === today && tonight.status === "failed"
+      ? [{ type: "calendar", reservationId: null, guest: "Tonight's price didn't change", listing: "all listings", text: tonight.detail ?? "" }]
+      : []),
+    ...lostAlerts.map((a) => ({
+      type: "host_alert",
+      reservationId: a.reservation_id,
+      messageId: a.id,
+      guest: a.guest_name,
+      listing: ls.get(String(a.listing_id))?.short_name,
+      text: `New booking alert to ${String(a.phone).slice(-4)} · ${a.error ?? "failed"}`,
+    })),
+    // With guest messages off, the hosts deal with guests themselves: nothing below can be done from here.
+    ...(settings.guestMessages ? guestAttention() : []),
   ];
 
   // Arrivals and departures, today and tomorrow
