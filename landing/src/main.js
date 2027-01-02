@@ -1,6 +1,4 @@
 import '@fontsource/cormorant-garamond/latin-500.css';
-import '@fontsource/cormorant-garamond/latin-500-italic.css';
-import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import './style.css';
 import { gsap } from 'gsap';
@@ -14,7 +12,6 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 const $ = (selector) => document.querySelector(selector);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wide = matchMedia('(min-width: 900px), (min-width: 600px) and (orientation: landscape)');
 const stage = $('#house');
 const stops = [...document.querySelectorAll('.stop')];
 
@@ -35,16 +32,15 @@ for (const link of document.querySelectorAll('a[href^="#"]'))
     section.focus({ preventScroll: true });
   });
 
-// The free part of the stage: right of the text on wide screens, between the bars on phones.
-function area() {
+// Where the middle of the view belongs on the stage, and its focal length, in pixels.
+function view() {
   const { clientWidth: w, clientHeight: h } = stage;
-  return wide.matches ? [w * 0.43, 76, w * 0.52, h - 76 - 84] : [8, 62, w - 16, h - 62 - 58];
+  return { x: w / 2, y: h * 0.48, focal: Math.max(h * 0.5, Math.min(w * 0.45, h * 0.85)) };
 }
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const stills = showStills(stage);
 let model = stills;
-let drawing = true; // Off while the light sections cover the model.
 
 // Until the 3D model is ready, or for good without WebGL, pictures of it stand in.
 async function load() {
@@ -53,7 +49,7 @@ async function load() {
   const { mountHouse } = await import('./scene.js');
   text.textContent = 'Getting your space ready.';
   await pause(30);
-  const house = await mountHouse(stage, layout, area);
+  const house = await mountHouse(stage, layout, view);
   text.textContent = 'Almost there. Your getaway awaits.';
   house.renderer.domElement.addEventListener('webglcontextlost', () => {
     house.run(false);
@@ -70,54 +66,33 @@ async function goLive(house) {
   if (import.meta.env.DEV) window.house = house; // For trying things in the browser console.
   update();
   house.frame();
-  house.run(drawing);
+  house.run(true);
   document.body.classList.add('live');
 }
 
-// Each step of the tour is a number from 0 to 1 that follows the scroll; together they say where the camera is.
+// Each leg of the walk is a number from 0 to 1 that follows the scroll; together they say where the camera is.
 const steps = stops.slice(1).map(() => ({ at: 0 }));
 const place = () => steps.reduce((sum, s) => sum + (calm ? Math.round(s.at) : s.at), 0);
 
 const look = $('#look-text');
-const progress = [...document.querySelectorAll('#progress a')];
+const rooms = [...document.querySelectorAll('#progress a')].map((link) => ({ link, from: stops.indexOf($(link.hash)) }));
 function update() {
   const at = place();
   model.show(at);
-  const near = Math.round(at);
-  const between = Math.abs(at - near) > 0.2 && stops[Math.ceil(at)].dataset.arrive;
-  const words = between || stops[near].dataset.look;
+  const words = at < 0.15 || model === stills ? 'Scroll to walk through' : 'Drag to look around';
   if (look.textContent !== words) look.textContent = words;
-  look.classList.toggle('arriving', Boolean(between));
-  document.body.classList.toggle('walking', Math.abs(at - near) > 0.2);
-  progress.forEach((link, i) => (i === near - 1 ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
+  const here = rooms.findLast(({ from }) => from <= Math.round(at));
+  for (const room of rooms) room === here ? room.link.setAttribute('aria-current', 'true') : room.link.removeAttribute('aria-current');
 }
-steps.forEach((step, i) => {
-  // The last move, across the party hall, happens while the light sections cover the model.
-  const last = i === steps.length - 1;
+steps.forEach((step, i) =>
   gsap.to(step, {
     at: 1,
     ease: 'sine.inOut',
     onUpdate: update,
-    scrollTrigger: {
-      // The walk fills the free stretch between two sections.
-      trigger: last ? '#paper' : stops[i],
-      start: last ? 'top top' : 'bottom 75%',
-      endTrigger: last ? undefined : stops[i + 1],
-      end: last ? '+=200' : 'top 25%',
-      scrub: calm || last ? true : 0.7,
-    },
-  });
-});
-
-// Nothing is drawn while the light sections cover the model.
-ScrollTrigger.create({ trigger: '#paper', start: 'top top-=220', end: 'bottom bottom', onToggle: ({ isActive }) => model.run((drawing = !isActive)) });
-ScrollTrigger.create({ trigger: '#paper', start: 'top 60px', end: 'bottom 30px', toggleClass: { targets: '#top', className: 'on-paper' } });
-ScrollTrigger.create({ trigger: '#paper', start: 'top 60%', end: 'bottom 40%', toggleClass: { targets: '#progress', className: 'away' } });
-ScrollTrigger.create({ trigger: 'footer', start: 'top 60%', toggleClass: { targets: '#progress', className: 'away' } });
-
-if (!calm)
-  for (const block of document.querySelectorAll('.stop:not(#hero) .text, #paper section > *'))
-    gsap.from(block.children, { autoAlpha: 0, y: 22, duration: 0.7, stagger: 0.06, ease: 'power2.out', clearProps: 'all', scrollTrigger: { trigger: block, start: 'top 78%', once: true } });
+    // A short rest at every stop, and the walk in between.
+    scrollTrigger: { trigger: stops[i], start: i ? 'top -12%' : 'top top', endTrigger: stops[i + 1], end: 'top 12%', scrub: calm ? true : 0.7 },
+  }),
+);
 
 for (const button of document.querySelectorAll('[data-turn]')) button.addEventListener('click', () => model.turn(Number(button.dataset.turn)));
 

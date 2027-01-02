@@ -212,7 +212,7 @@ function starTiles(c, w, h, rnd) {
 
 // Black marble slabs, 1.2 by 0.6 m, with thin broken white veins and pale joints.
 function blackSlabs(c, w, h, rnd) {
-  c.fillStyle = '#131316';
+  c.fillStyle = '#1d1d21';
   c.fillRect(0, 0, w, h);
   c.lineCap = 'round';
   const vein = (x, y, angle, length, width) => {

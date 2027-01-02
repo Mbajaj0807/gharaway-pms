@@ -12,14 +12,15 @@ const LAMPS = [
   [2.05, 2.25, 1.6, 3.0],
   [6.2, 2.2, 3.9, 3.2],
   [6.4, 2.2, 1.9, 3.0],
+  [7.35, 2.2, 6.1, 3.6], // The washroom's narrow entrance
   [8.3, 2.3, 8.4, 6],
   [11.0, 2.3, 9.6, 6],
   [10.7, 2.3, 1.6, 4.2],
   [10.7, 2.3, 4.4, 3.8],
 ];
 
-// area(): the part of the container that is free of text, as [left, top, width, height] in pixels.
-export async function mountHouse(container, layout, area) {
+// view(): where the middle of the view belongs in the container, and its focal length, in pixels.
+export async function mountHouse(container, layout, view) {
   const pictures = await loadPictures();
   // Phones get simpler materials, smaller shadows and fewer fog steps.
   const small = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
@@ -201,13 +202,21 @@ export async function mountHouse(container, layout, area) {
     const { clientWidth: w, clientHeight: h } = container;
     if (!w || !h) return;
     sizeCanvas();
-    camera.aspect = w / h;
-    const [left, top, width, height] = area();
-    // About 60 degrees fit into the part that is free of text.
-    const free = Math.min(width, height * 1.25) / h;
-    camera.fov = THREE.MathUtils.clamp(2 * THREE.MathUtils.radToDeg(Math.atan(0.58 / free)), 50, 72);
-    camera.setViewOffset(w, h, w / 2 - (left + width / 2), h / 2 - (top + height / 2), w, h);
     if (settled) frame();
+  }
+
+  // Fits the lens to the free part of the screen; true if that changed since the last picture.
+  let lens = '';
+  function fitLens() {
+    const { clientWidth: w, clientHeight: h } = container;
+    const { x, y, focal } = view();
+    const now = [w, h, x, y, focal].join();
+    if (now === lens) return false;
+    lens = now;
+    camera.aspect = w / h;
+    camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(h / 2 / focal));
+    camera.setViewOffset(w, h, w / 2 - x, h / 2 - y, w, h);
+    return true;
   }
 
   function frame() {
@@ -216,13 +225,14 @@ export async function mountHouse(container, layout, area) {
     const dt = Math.min(passed, 0.1);
     seconds += dt;
     aim(dt);
+    const refitted = fitLens();
     camera.updateMatrixWorld();
     if (!calm) house.water.update(seconds);
     openRooms();
     if (!settled) renderer.shadowMap.needsUpdate = true;
     settled = true;
     // While the view stands still, reflections and fog change slowly: redraw them every third frame, in turn.
-    const still = here.equals(camera.matrixWorld);
+    const still = !refitted && here.equals(camera.matrixWorld);
     here.copy(camera.matrixWorld);
     if (passed < 0.25) keepUp(passed, still); // Longer gaps mean the tab was in the background.
     turn = (turn + 1) % 3;
