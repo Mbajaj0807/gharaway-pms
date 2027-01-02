@@ -49,6 +49,14 @@ Install Caddy, put `deploy/Caddyfile` (with your domain) at `/etc/caddy/Caddyfil
 - Meta: `https://<domain>/webhooks/whatsapp`, with `WHATSAPP_WEBHOOK_VERIFY_TOKEN` and `WHATSAPP_APP_SECRET` set.
 - `sudo systemctl restart gharaway-pms` after changing `.env`.
 
+## 5. Landing page (gharaway.site)
+1. At the domain's DNS, add an A record: name `@`, value: the server's IP address. `www` already points to `@`.
+2. `update.sh` builds the page into `/opt/gharaway-pms/landing/dist`. The first update after this step was
+   added still runs the old script, so run it twice.
+3. Add the `gharaway.site` and `www.gharaway.site` blocks from `deploy/Caddyfile` to `/etc/caddy/Caddyfile`,
+   then `sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy`.
+4. The Airbnb link for the booking buttons is `LISTING` in `landing/src/site.js`.
+
 ## Updating later
 After a pull request is merged:
 ```

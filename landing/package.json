@@ -13,6 +13,9 @@
     "rollup": "npm:@rollup/wasm-node@^4"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^6.0.3",
+    "@fontsource/inter": "^6.0.3",
+    "gsap": "^3.15.1",
     "three": "^0.188.0"
   },
   "devDependencies": {

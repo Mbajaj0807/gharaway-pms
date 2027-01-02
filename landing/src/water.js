@@ -14,7 +14,8 @@ export function createWaterWall(item, m, height) {
   const sill = 0.5;
   const top = height - 0.3;
 
-  group.add(box(m.granite, x, x + w, 0, sill, front, back));
+  group.add(box(m.graniteJoints, x, x + w, 0, sill - 0.035, front, back));
+  group.add(box(m.granite, x, x + w, sill - 0.035, sill, front - 0.02, back));
   group.add(box(m.frame, x, x + side, sill, height, front + 0.12, back));
   group.add(box(m.frame, x + w - side, x + w, sill, height, front + 0.12, back));
   group.add(box(m.frame, x + side, x + w - side, top, height, front + 0.12, back));

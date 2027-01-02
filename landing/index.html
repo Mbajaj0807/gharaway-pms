@@ -2,21 +2,207 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GharAway: look around the flat in 3D</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Private Stay | Private 1BHK in Crossings Republik, Ghaziabad</title>
+    <meta name="description" content="A private 1BHK apartment with its own party hall in Crossings Republik, Ghaziabad. Walk through it in 3D and book on Airbnb." />
+    <meta name="theme-color" content="#1a1411" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The Private Stay, Crossings Republik" />
+    <meta property="og:description" content="Your space. Your moments. Your getaway. Explore the apartment in 3D and book on Airbnb." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23202020'/%3E%3Cpath d='M8 25V14a8 8 0 0 1 16 0v11' fill='none' stroke='%23B89A70' stroke-width='2.5'/%3E%3C/svg%3E" />
+    <noscript><style>#loading, #look, #progress { display: none !important; }</style></noscript>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="out" viewBox="0 0 12 12"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.3" /></symbol>
+      <symbol id="down" viewBox="0 0 12 12"><path d="M6 1v10M2 7l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" /></symbol>
+    </svg>
+
+    <div id="loading" role="status">
+      <p class="logo">The Private Stay</p>
+      <p id="loading-text">Preparing your experience...</p>
+    </div>
+
+    <a class="skip" href="#overview">Skip to the apartment</a>
+
+    <header id="top">
+      <a class="logo" href="#hero">The Private Stay</a>
+      <a class="button" data-book href="https://www.airbnb.co.in/">Book on Airbnb <svg aria-hidden="true"><use href="#out" /></svg></a>
+    </header>
+
+    <div id="stage">
+      <div id="house" role="img" aria-label="3D model of the apartment"></div>
+      <div id="look">
+        <button type="button" data-turn="-40" aria-label="Look left">&#8249;</button>
+        <p id="look-text">Drag to look around</p>
+        <button type="button" data-turn="40" aria-label="Look right">&#8250;</button>
+      </div>
+    </div>
+
+    <nav id="progress" aria-label="Rooms">
+      <a href="#overview"><span>01 / Overview</span></a>
+      <a href="#living-room"><span>02 / Living Room</span></a>
+      <a href="#bedroom"><span>03 / Bedroom</span></a>
+      <a href="#washroom"><span>04 / Washroom</span></a>
+      <a href="#party-hall"><span>05 / Party Hall</span></a>
+    </nav>
+
     <main>
-      <h1>GharAway</h1>
-      <div id="house" role="img" aria-label="3D model of the flat. Drag to turn it."></div>
-      <nav aria-label="Rooms">
-        <button data-room="all" aria-pressed="true">Whole flat</button>
-        <button data-room="living" aria-pressed="false">Living room</button>
-        <button data-room="bedroom" aria-pressed="false">Bedroom</button>
-        <button data-room="bathroom" aria-pressed="false">Bathroom</button>
-        <button data-room="lounge" aria-pressed="false">Lounge</button>
-      </nav>
+      <section class="stop" id="hero" data-look="Drag to look around">
+        <div class="text">
+          <p class="eyebrow">Your private getaway · Crossings Republik</p>
+          <h1>More than a stay. <em>An experience.</em></h1>
+          <p class="lead">Your space. Your moments. Your getaway.</p>
+          <p>Step into a thoughtfully designed private apartment where comfort meets celebration. Whether you're planning a relaxing escape, a weekend with your favourite people or a special celebration, there's room for it all.</p>
+          <p class="actions">
+            <a class="button" data-book href="https://www.airbnb.co.in/">Book your stay on Airbnb <svg aria-hidden="true"><use href="#out" /></svg></a>
+            <a class="quiet" href="#overview">Explore the space <svg aria-hidden="true"><use href="#down" /></svg></a>
+          </p>
+        </div>
+        <p class="scroll-hint" aria-hidden="true">Scroll to discover</p>
+      </section>
+
+      <section class="stop" id="overview" data-look="Drag to look around" data-arrive="">
+        <div class="text">
+          <p class="eyebrow">A space that feels like yours</p>
+          <h2>Designed for living. Made for memories.</h2>
+          <p>Not just another place to stay. A private space that brings together comfort, convenience and the freedom to make every moment your own.</p>
+          <p>From laid-back afternoons to lively evenings, discover a home that adapts to your plans.</p>
+          <ul>
+            <li>Entire private 1BHK apartment</li>
+            <li>Spacious living area</li>
+            <li>Dedicated party and entertainment space</li>
+            <li>Comfortable private bedroom</li>
+            <li>Modern washroom</li>
+            <li>Complimentary parking</li>
+            <li>Wi-Fi and air conditioning</li>
+            <li>Convenient self check-in</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="stop" id="living-room" data-look="Drag to explore the living room" data-arrive="Let's step inside.">
+        <div class="text">
+          <p class="eyebrow">01 — The living space</p>
+          <h2>Room to unwind. Space to connect.</h2>
+          <p class="lead">A little more room for everything that matters.</p>
+          <p>Settle into a spacious living area designed for good conversations, movie nights and moments that turn into memories.</p>
+          <p>Whether you're catching up with friends, enjoying your favourite show or simply putting your feet up, make yourself at home.</p>
+          <ul>
+            <li>Spacious L-shaped seating</li>
+            <li>Comfortable lounge environment</li>
+            <li>Entertainment-ready space</li>
+            <li>Additional sleeping arrangement</li>
+            <li>Warm and welcoming interiors</li>
+          </ul>
+          <img src="/src/images/photo-living-room.webp" width="1400" height="788" loading="lazy" alt="Living room with a brown L-shaped sofa, coral cushions, a black coffee table and a sofa bed" />
+        </div>
+      </section>
+
+      <section class="stop" id="bedroom" data-look="Take a look around" data-arrive="Your private retreat awaits.">
+        <div class="text">
+          <p class="eyebrow">02 — Your private retreat</p>
+          <h2>Slow mornings. Deeper comfort.</h2>
+          <p class="lead">Your own little corner away from the everyday.</p>
+          <p>Designed for relaxation and privacy, the bedroom gives you the comfort you need to recharge after a day out.</p>
+          <p>Close the door, slow things down and enjoy your own space.</p>
+          <ul>
+            <li>Comfortable sleeping arrangement</li>
+            <li>Private bedroom</li>
+            <li>Relaxed and cosy ambience</li>
+            <li>Air conditioning</li>
+          </ul>
+          <img src="/src/images/photo-bedroom.webp" width="1400" height="861" loading="lazy" alt="Bedroom with a double bed, wood floor, bedside plants and an air conditioner" />
+        </div>
+      </section>
+
+      <section class="stop" id="washroom" data-look="Explore the space" data-arrive="Now, let's get ready.">
+        <div class="text">
+          <p class="eyebrow">03 — The essentials</p>
+          <h2>The little comforts matter.</h2>
+          <p>A clean, convenient and private space to refresh and get ready for whatever the day has planned.</p>
+          <p>Because a comfortable stay is all about getting the essentials right.</p>
+          <img src="/src/images/photo-washroom.webp" width="1400" height="788" loading="lazy" alt="Washroom with black marble walls, a white basin on a wooden vanity and a patterned floor" />
+        </div>
+      </section>
+
+      <section class="stop" id="party-hall" data-look="Step inside the party space" data-arrive="And finally, the space for celebrations.">
+        <div class="text">
+          <p class="eyebrow">04 — The social space</p>
+          <h2>Good company. Great music. Better memories.</h2>
+          <p class="lead">Some moments deserve more than an ordinary living room.</p>
+          <p>Bring your favourite people together in a dedicated entertainment space. Celebrate birthdays, catch up with friends, enjoy music and make the evening yours.</p>
+          <p>Whether it's a special occasion or simply an excuse to get everyone together, this is where the memories happen.</p>
+          <ul>
+            <li>Dedicated party and entertainment space</li>
+            <li>Suitable for gatherings of approximately 15–20 people</li>
+            <li>Music-friendly environment</li>
+            <li>Ideal for birthdays and celebrations</li>
+            <li>Comfortable gathering space</li>
+          </ul>
+          <p class="note"><strong>A small note:</strong> Please be considerate of neighbours and keep music volumes low after 11 PM.</p>
+          <img src="/src/images/photo-party-hall.webp" width="1400" height="788" loading="lazy" alt="Party hall with a colour-lit water wall, wood panelling and a marble floor" />
+        </div>
+      </section>
+
+      <div id="paper">
+        <section id="experience">
+          <div>
+            <p class="eyebrow">Everything you need</p>
+            <h2>Comfort comes standard.</h2>
+            <p>Enjoy the convenience of a private apartment with the essentials taken care of.</p>
+          </div>
+          <dl>
+            <div><dt>Wi-Fi</dt><dd>Stay connected throughout your visit.</dd></div>
+            <div><dt>Air Conditioning</dt><dd>Stay comfortable, whatever the weather.</dd></div>
+            <div><dt>Free Parking</dt><dd>Convenient parking for your vehicle.</dd></div>
+            <div><dt>Self Check-in</dt><dd>Enjoy a smooth and convenient arrival.</dd></div>
+            <div><dt>Fully Private Stay</dt><dd>The entire apartment is yours to enjoy.</dd></div>
+          </dl>
+        </section>
+        <section id="location">
+          <div>
+            <p class="eyebrow">Find your way here</p>
+            <h2>Well connected. Easy to reach.</h2>
+          </div>
+          <div>
+            <p>Located in Crossings Republik, Ghaziabad, the apartment offers a convenient base for your stay.</p>
+            <p>Whether you're visiting for a quick getaway, a celebration or a change of scenery, enjoy the comfort of having your own private space.</p>
+            <p class="actions"><a class="button dark" data-book href="https://www.airbnb.co.in/">View location on Airbnb <svg aria-hidden="true"><use href="#out" /></svg></a></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="stop" id="book" data-look="Look around">
+        <div class="text">
+          <p class="eyebrow">Your next getaway starts here</p>
+          <h2>Make yourself at home.</h2>
+          <p class="lead">A space to relax, reconnect and celebrate. All that's missing is you.</p>
+          <p>Make your next stay a little more memorable.</p>
+          <p class="actions"><a class="button" data-book href="https://www.airbnb.co.in/">Book your stay on Airbnb <svg aria-hidden="true"><use href="#out" /></svg></a></p>
+          <p class="small">Check availability, pricing and reservation details directly on Airbnb.</p>
+        </div>
+      </section>
     </main>
+
+    <footer>
+      <div>
+        <p class="logo">The Private Stay</p>
+        <p>Your space. Your moments. Your getaway.</p>
+        <p>Crossings Republik, Ghaziabad</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#overview">Explore</a>
+        <a href="#living-room">Living Room</a>
+        <a href="#bedroom">Bedroom</a>
+        <a href="#washroom">Washroom</a>
+        <a href="#party-hall">Party Hall</a>
+        <a data-book href="https://www.airbnb.co.in/">Book on Airbnb</a>
+      </nav>
+      <p class="small">All reservations are handled securely through Airbnb.<br />© 2027 The Private Stay. All rights reserved.</p>
+    </footer>
+
+    <p id="sticky"><a class="button" data-book href="https://www.airbnb.co.in/">Reserve your stay <svg aria-hidden="true"><use href="#out" /></svg></a></p>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

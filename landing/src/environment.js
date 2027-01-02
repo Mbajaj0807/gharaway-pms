@@ -1,4 +1,4 @@
-// High dynamic range surroundings (HDRI) drawn in code: warm ceiling lights, daylight from the window side, dark floor.
+// High dynamic range surroundings (HDRI) drawn in code: warm ceiling lights, a faint glow from the closed blinds, dark floor.
 import * as THREE from 'three';
 
 const W = 256;
@@ -6,13 +6,13 @@ const H = 128;
 
 // Soft-edged rectangle in degrees: heading (0 = window side, 90 = right of the plan) and height above the horizon.
 const PANELS = [
-  { at: [0, 18], size: [52, 20], colour: [5.2, 6.0, 7.2] }, // Window bay
-  { at: [88, 20], size: [40, 15], colour: [3.0, 3.4, 4.0] }, // Lounge windows
-  { at: [180, 62], size: [70, 7], colour: [13, 9.2, 5.4] }, // Ceiling coves
-  { at: [0, 66], size: [70, 6], colour: [13, 9.2, 5.4] },
-  { at: [270, 58], size: [34, 7], colour: [11, 7.8, 4.6] },
-  { at: [120, 74], size: [16, 5], colour: [20, 15, 9.5] }, // Spots
-  { at: [230, 76], size: [16, 5], colour: [20, 15, 9.5] },
+  { at: [0, 18], size: [52, 20], colour: [0.7, 0.62, 0.5] }, // Window bay
+  { at: [88, 20], size: [40, 15], colour: [0.5, 0.45, 0.37] }, // Lounge windows
+  { at: [180, 62], size: [70, 7], colour: [12, 10, 7.6] }, // Ceiling coves
+  { at: [0, 66], size: [70, 6], colour: [12, 10, 7.6] },
+  { at: [270, 58], size: [34, 7], colour: [10, 8.4, 6.4] },
+  { at: [120, 74], size: [16, 5], colour: [19, 16, 12] }, // Spots
+  { at: [230, 76], size: [16, 5], colour: [19, 16, 12] },
 ];
 
 export function createEnvironment(renderer) {
