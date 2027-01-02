@@ -3,42 +3,25 @@
   --ivory: #f5f1ea;
   --sand: #d9cbb8;
   --gold: #b89a70;
-  --gold-deep: #755a33; /* Muted gold, dark enough to read on ivory */
-  --charcoal: #202020;
   --night: #1a1411;
   --serif: 'Cormorant Garamond', Georgia, serif;
   --edge: clamp(20px, 5vw, 72px);
-  font: 400 1rem/1.65 Inter, system-ui, sans-serif;
+  font: 500 1rem/1.5 Inter, system-ui, sans-serif;
   background: var(--night);
   color: var(--ivory);
 }
 * { box-sizing: border-box; }
 body { margin: 0; overflow-x: clip; }
-h1, h2, p, ul, dl, dd { margin: 0; }
-h1, h2 { font: 500 clamp(2.3rem, 4.3vw, 4rem)/1.04 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
-h1 { font-size: clamp(2.5rem, 5.4vw, 5rem); }
-h1 em { display: block; color: var(--sand); }
+h1, p { margin: 0; }
 a { color: inherit; }
 a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-#paper a:focus-visible, .on-paper a:focus-visible { outline-color: var(--charcoal); }
 section:focus { outline: none; }
 
 .logo { font: 500 1.3rem/1 var(--serif); letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; }
-.eyebrow, .button, .quiet, .scroll-hint, #look p, #progress { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
-.eyebrow { color: var(--gold); }
-.lead { font: 500 1.5rem/1.3 var(--serif); color: var(--sand); }
-.small { font-size: 0.875rem; color: var(--sand); }
-.button, .quiet { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; text-decoration: none; white-space: nowrap; }
-.button { padding: 0 22px; border-radius: 2px; background: var(--gold); color: #17120e; transition: background 0.2s; }
+.button, #look p, #progress { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+.button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; text-decoration: none; white-space: nowrap; padding: 0 22px; border-radius: 2px; background: var(--gold); color: #17120e; transition: background 0.2s; }
 .button:hover { background: var(--sand); }
-.button.dark { background: var(--charcoal); color: var(--ivory); }
-.button.dark:hover { background: #3a3430; }
-.button svg, .quiet svg { width: 11px; height: 11px; flex: none; }
-.quiet { border-bottom: 1px solid var(--gold); }
-.quiet:hover { border-color: var(--ivory); }
-.actions { display: flex; flex-wrap: wrap; gap: 12px 28px; padding-top: 8px; }
-.skip { position: fixed; z-index: 9; top: -60px; left: 12px; padding: 12px 16px; background: var(--ivory); color: var(--charcoal); }
-.skip:focus { top: 12px; }
+.button svg { width: 11px; height: 11px; flex: none; }
 
 #loading {
   position: fixed; inset: 0; z-index: 8;
@@ -57,29 +40,23 @@ section:focus { outline: none; }
   height: 76px; padding: 0 var(--edge);
   pointer-events: none;
 }
-#top::before { content: ''; position: absolute; inset: 0 0 -24px; z-index: -1; background: linear-gradient(var(--night) 45%, transparent); }
-#top.on-paper { color: var(--charcoal); }
-#top.on-paper::before { inset: 0; background: var(--ivory); }
+#top::before { content: ''; position: absolute; inset: 0 0 -24px; z-index: -1; background: linear-gradient(rgb(26 20 17 / 0.8) 40%, transparent); }
 #top a { pointer-events: auto; }
 #top .logo { padding: 12px 0; }
 #top .button { min-height: 44px; }
 
-#stage { position: fixed; z-index: 0; inset: 0 0 auto; height: 100vh; height: 100svh; background: radial-gradient(ellipse at 70% 48%, #4a382b, var(--night) 72%); }
+#stage { position: fixed; z-index: 0; inset: 0 0 auto; height: 100vh; height: 100svh; background: radial-gradient(ellipse at 50% 48%, #4a382b, var(--night) 72%); }
 #house { position: absolute; inset: 0; overflow: hidden; cursor: grab; user-select: none; -webkit-user-select: none; }
 #house:active { cursor: grabbing; }
 #house canvas { position: absolute; inset: 0; display: block; }
-#house img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 69% 50%; opacity: 0; transition: opacity 0.6s; }
+#house img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s; }
 #house img.shown { opacity: 1; }
-#stage::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 62%; background: linear-gradient(90deg, rgb(26 20 17 / 0.9) 45%, rgb(26 20 17 / 0.72) 68%, transparent); pointer-events: none; transition: opacity 0.5s; } /* Keeps the text readable */
-.walking #stage::after { opacity: 0.25; }
-#look { position: absolute; z-index: 1; bottom: 22px; left: 43%; width: 52%; display: flex; align-items: center; justify-content: center; gap: 6px; pointer-events: none; }
+#look { position: absolute; z-index: 1; bottom: 22px; inset-inline: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; pointer-events: none; }
 #look p { margin: 0 10px; padding: 8px 16px; border-radius: 2px; background: rgb(26 20 17 / 0.72); text-align: center; color: var(--sand); }
-#look p.arriving { font: italic 500 1.35rem/1.2 var(--serif); letter-spacing: 0; text-transform: none; color: var(--ivory); }
 #look button { width: 44px; height: 44px; padding: 0 0 4px; border: 1px solid rgb(217 203 184 / 0.45); border-radius: 50%; background: rgb(26 20 17 / 0.6); color: inherit; font: 1.4rem/1 Inter, sans-serif; cursor: pointer; pointer-events: auto; }
 #look button:hover { border-color: var(--ivory); }
-#look { transition: opacity 0.6s, visibility 0.6s; }
-.stills { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 48%, #4a382b, var(--night) 72%); transition: opacity 0.6s, visibility 0.6s; }
-.live .stills, body:not(.live) #look { opacity: 0; visibility: hidden; }
+.stills { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 48%, #4a382b, var(--night) 72%); transition: opacity 0.6s, visibility 0.6s; }
+.live .stills, body:not(.live) #look button, body:not(.live) canvas { opacity: 0; visibility: hidden; }
 
 #progress { position: fixed; z-index: 4; right: 14px; top: 50%; translate: 0 -50%; display: grid; transition: opacity 0.3s, visibility 0.3s; }
 #progress a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 34px; text-decoration: none; }
@@ -87,76 +64,31 @@ section:focus { outline: none; }
 #progress a[aria-current]::after { width: 32px; height: 2px; background: var(--gold); }
 #progress span { padding: 5px 9px; border-radius: 2px; background: rgb(26 20 17 / 0.82); opacity: 0; transition: opacity 0.2s; }
 #progress a:hover span, #progress a:focus-visible span, #progress a[aria-current] span { opacity: 1; }
-#progress.away { opacity: 0; visibility: hidden; }
 
-/* The text stands on the left; everything beside it lets drags through to the model. */
-.stop { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 110px 0 90px var(--edge); pointer-events: none; }
+/* One empty stretch of page per stop; the free space between them is the length of the walk. */
+.stop { height: 100vh; height: 100svh; pointer-events: none; }
 .stop + .stop { margin-top: 90vh; }
-#bedroom.stop, #washroom.stop { margin-top: 170vh; }
+#bedroom.stop, #washroom.stop, #plants.stop { margin-top: 170vh; }
 #party-hall.stop { margin-top: 260vh; } /* The longest walk */
-.text { display: grid; gap: 18px; width: calc(41vw - var(--edge)); max-width: 540px; pointer-events: auto; }
-.text ul { display: grid; gap: 0 24px; padding: 0; list-style: none; }
-.text li { padding: 8px 0; border-top: 1px solid rgb(217 203 184 / 0.22); font-size: 0.9375rem; line-height: 1.45; }
-.text img { display: block; width: 100%; height: auto; margin-top: 6px; border-radius: 2px; }
-.note { padding: 14px 16px; background: rgb(184 154 112 / 0.16); font-size: 0.9375rem; }
-.scroll-hint { position: absolute; bottom: 30px; left: var(--edge); display: flex; align-items: center; gap: 12px; color: var(--sand); }
-.scroll-hint::before { content: ''; width: 1px; height: 34px; background: linear-gradient(var(--sand) 50%, transparent 50%) 0 0 / 1px 200%; animation: drip 2s ease-in-out infinite; }
-@keyframes drip { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
-
-#paper { position: relative; z-index: 3; margin-top: 40vh; background: var(--ivory); color: var(--charcoal); }
-#paper .eyebrow { color: var(--gold-deep); }
-#paper section { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 8vw; padding: clamp(96px, 15vh, 170px) var(--edge); }
-#paper section > div { display: grid; gap: 18px; align-content: start; max-width: 580px; }
-#location { background: var(--sand); }
-#paper #location .eyebrow { color: #5d4625; }
-dl > div { display: grid; grid-template-columns: 1fr 1.1fr; gap: 4px 24px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--sand); }
-dt { font: 500 1.55rem/1.15 var(--serif); }
-
-footer { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr auto; gap: 40px; padding: 64px var(--edge) 40px; background: var(--charcoal); color: var(--sand); }
-footer .logo { margin-bottom: 14px; font-size: 1.8rem; color: var(--ivory); }
-footer nav { display: grid; grid-template-columns: auto auto; gap: 0 36px; align-content: start; }
-footer nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
-footer nav a:hover { color: var(--ivory); text-decoration: underline; }
-footer .small { grid-column: 1 / -1; }
+main { position: relative; z-index: -1; }
 #sticky { display: none; }
 
-/* Upright phones and tablets: the model stays in the top half and the text passes below it, never over it. */
+/* Upright phones and tablets: the booking button moves to the bottom, within reach of the thumb. */
 @media not all and (min-width: 900px) {
   @media not all and (min-width: 600px) and (orientation: landscape) {
-    :root { --stage: 48vh; --stage: 48svh; }
     #top { height: 62px; justify-content: center; }
     #top .button { display: none; }
-    #top::before { display: none; }
-    #top.on-paper::before { display: block; }
-    #stage { z-index: 2; height: var(--stage); background: radial-gradient(ellipse at 50% 55%, #4a382b, var(--night) 80%); }
-    .stills { background: radial-gradient(ellipse at 50% 55%, #4a382b, var(--night) 80%); }
-    #look { left: 8px; right: 8px; width: auto; bottom: 8px; justify-content: space-between; }
-    #look p { margin: 0; padding: 7px 12px; font-size: 0.6875rem; }
-    #look p.arriving { font-size: 1.15rem; }
-    #progress { right: 0; left: 0; top: 46px; translate: none; justify-content: center; pointer-events: none; }
+    #stage { height: 100vh; height: 100lvh; }
+    #look { bottom: auto; top: calc(100vh - 142px); top: calc(100svh - 142px); justify-content: space-between; }
+    #progress { right: 0; left: 0; top: 50px; translate: none; justify-content: center; pointer-events: none; }
     #progress a { display: none; min-height: 20px; }
     #progress a[aria-current] { display: flex; }
     #progress a::after { display: none; }
-    #progress span { padding: 2px 8px; font-size: 0.6875rem; color: var(--sand); }
-    .stop { z-index: 1; justify-content: flex-start; padding: calc(var(--stage) + 26px) var(--edge) 110px; pointer-events: auto; }
-    .stop + .stop { margin-top: 30vh; }
-    #bedroom.stop, #washroom.stop { margin-top: 55vh; }
-    #party-hall.stop { margin-top: 80vh; }
-    #stage::after, .walking #stage::after { inset: 0 0 auto; width: auto; height: 96px; opacity: 1; background: linear-gradient(rgb(26 20 17 / 0.85), transparent); }
-    .text { width: auto; max-width: 600px; margin-inline: auto; gap: 15px; }
-    #hero { padding-bottom: 96px; }
-    #hero .button, #book .button { display: none; } /* The same button is fixed at the bottom of the screen */
-    .scroll-hint { position: static; margin-top: 20px; }
-    #paper { margin-top: 20vh; }
-    #paper section { grid-template-columns: 1fr; padding-block: 90px; }
-    footer { grid-template-columns: 1fr; padding-bottom: 110px; }
-    footer nav { justify-content: start; }
-    #sticky { display: block; position: fixed; z-index: 6; inset: auto 0 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--night); }
+    #sticky { display: block; position: fixed; z-index: 6; inset: auto 0 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(26 20 17 / 0.75)); }
     #sticky .button { width: 100%; justify-content: center; }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
-  .scroll-hint::before { animation: none; }
 }
