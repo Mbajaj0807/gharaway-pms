@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GharAway: look around the flat in 3D</title>
+  </head>
+  <body>
+    <main>
+      <h1>GharAway</h1>
+      <div id="house" role="img" aria-label="3D model of the flat. Drag to turn it."></div>
+      <nav aria-label="Rooms">
+        <button data-room="all" aria-pressed="true">Whole flat</button>
+        <button data-room="living" aria-pressed="false">Living room</button>
+        <button data-room="bedroom" aria-pressed="false">Bedroom</button>
+        <button data-room="bathroom" aria-pressed="false">Bathroom</button>
+        <button data-room="lounge" aria-pressed="false">Lounge</button>
+      </nav>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

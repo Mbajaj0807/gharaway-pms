@@ -1,0 +1,49 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: #1a1411;
+  color: #f6ecdc;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100vh;
+  height: 100svh;
+  background: radial-gradient(ellipse at 50% 48%, #4a382b, #1a1411 72%);
+}
+h1 {
+  margin: 0;
+  padding: 20px 28px 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+#house { position: absolute; inset: 0; overflow: hidden; cursor: grab; }
+#house:active { cursor: grabbing; }
+#house canvas { position: absolute; inset: 0; display: block; }
+#house img { width: 100%; height: 100%; object-fit: contain; }
+h1, nav { position: relative; z-index: 1; pointer-events: none; }
+nav button { pointer-events: auto; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 16px 24px; }
+nav[hidden] { display: none; }
+button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #8b735d;
+  border-radius: 8px;
+  background: #241b16;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { border-color: #f0c583; }
+button[aria-pressed="true"] { background: #f0c583; border-color: #f0c583; color: #241b16; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 600px) {
+  h1 { padding: 16px 18px 0; }
+  nav { gap: 6px; padding: 8px 10px 18px; }
+  button { padding: 0 13px; font-size: 0.92rem; }
+}

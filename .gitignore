@@ -6,6 +6,7 @@ node_modules/
 backend/data/
 backend/repull-samples/responses/
 frontend/dist/
+landing/dist/
 
 # Database copy for the first move to the server
 deploy/out/
