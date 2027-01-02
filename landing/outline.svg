@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1287 1138.5" font-family="Segoe UI, Arial, sans-serif">
+<title>GharAway top view outline</title>
+<rect width="1287" height="1138.5" fill="#f7f2ea"/>
+<polygon points="85.5,117 391.5,117 391.5,225 423,225 423,571.5 198,571.5 198,679.5 54,679.5 54,225 85.5,225" fill="none" stroke="#2b2622" stroke-width="27" stroke-linejoin="miter"/>
+<polygon points="436.5,148.5 612,148.5 612,117 787.5,117 787.5,130.5 801,130.5 801,216 787.5,216 787.5,571.5 436.5,571.5" fill="none" stroke="#2b2622" stroke-width="27" stroke-linejoin="miter"/>
+<polygon points="675,585 787.5,585 787.5,760.5 1219.5,760.5 1219.5,949.5 1246.5,949.5 1246.5,1098 675,1098" fill="none" stroke="#2b2622" stroke-width="27" stroke-linejoin="miter"/>
+<polygon points="814.5,99 1084.5,99 1084.5,54 1192.5,54 1192.5,99 1219.5,99 1219.5,747 814.5,747" fill="none" stroke="#2b2622" stroke-width="27" stroke-linejoin="miter"/>
+<rect x="787.5" y="216" width="19.8" height="355.5" fill="#2b2622"/>
+<rect x="787.5" y="571.5" width="19.8" height="189.00000000000006" fill="#2b2622"/>
+<polygon points="85.5,117 391.5,117 391.5,225 423,225 423,571.5 198,571.5 198,679.5 54,679.5 54,225 85.5,225" fill="#fffdf9"/>
+<polygon points="436.5,148.5 612,148.5 612,117 787.5,117 787.5,130.5 801,130.5 801,216 787.5,216 787.5,571.5 436.5,571.5" fill="#fffdf9"/>
+<polygon points="675,585 787.5,585 787.5,760.5 1219.5,760.5 1219.5,949.5 1246.5,949.5 1246.5,1098 675,1098" fill="#fffdf9"/>
+<polygon points="814.5,99 1084.5,99 1084.5,54 1192.5,54 1192.5,99 1219.5,99 1219.5,747 814.5,747" fill="#fffdf9"/>
+<line x1="135" y1="110.3" x2="342" y2="110.3" stroke="#7fb4d6" stroke-width="9.5"/>
+<line x1="486" y1="141.8" x2="567" y2="141.8" stroke="#7fb4d6" stroke-width="9.5"/>
+<line x1="661.5" y1="110.3" x2="765" y2="110.3" stroke="#7fb4d6" stroke-width="9.5"/>
+<line x1="1226.2" y1="499.5" x2="1226.2" y2="688.5" stroke="#7fb4d6" stroke-width="9.5"/>
+<line x1="1226.2" y1="135" x2="1226.2" y2="373.5" stroke="#7fb4d6" stroke-width="9.5"/>
+<line x1="823.5" y1="92.2" x2="1066.5" y2="92.2" stroke="#7fb4d6" stroke-width="9.5"/>
+<line x1="1093.5" y1="47.3" x2="1183.5" y2="47.3" stroke="#7fb4d6" stroke-width="9.5"/>
+<line x1="90" y1="686.3" x2="166.5" y2="686.3" stroke="#fffdf9" stroke-width="15.5"/>
+<path d="M166.5,679.5 A76.5 76.5 0 0 0 90,603 L90,679.5" fill="none" stroke="#b4561f" stroke-width="2.5"/>
+<line x1="429.7" y1="562.5" x2="429.7" y2="486" stroke="#fffdf9" stroke-width="15.5"/>
+<path d="M423,486 A76.5 76.5 0 0 0 346.5,562.5 L423,562.5" fill="none" stroke="#b4561f" stroke-width="2.5"/>
+<line x1="778.5" y1="578.3" x2="702" y2="578.3" stroke="#fffdf9" stroke-width="15.5"/>
+<path d="M702,571.5 A76.5 76.5 0 0 1 778.5,495 L778.5,571.5" fill="none" stroke="#b4561f" stroke-width="2.5"/>
+<line x1="807.8" y1="135" x2="807.8" y2="211.5" stroke="#fffdf9" stroke-width="15.5"/>
+<line x1="807.8" y1="135" x2="807.8" y2="211.5" stroke="#b4561f" stroke-width="5"/>
+<polygon points="274.5,229.5 423,229.5 423,472.5 337.5,472.5 337.5,306 274.5,306" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="378" y="382.5" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" transform="rotate(-90 378 382.5)">L-shaped sofa</text>
+<rect x="63" y="306" width="85.5" height="162" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="105.7" y="387" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" transform="rotate(-90 105.7 387)">Sofa bed</text>
+<rect x="225" y="337.5" width="62.99999999999999" height="108" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="256.5" y="391.5" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" transform="rotate(-90 256.5 391.5)">Table</text>
+<rect x="85.5" y="126" width="40.5" height="85.5" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<rect x="351" y="126" width="40.5" height="85.5" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<rect x="189" y="117" width="99.00000000000001" height="36" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="238.5" y="135" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Console</text>
+<rect x="243" y="551.7" width="76.5" height="19.8" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="281.3" y="561.6" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >AC</text>
+<rect x="166.5" y="571.5" width="31.499999999999996" height="40.5" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<rect x="436.5" y="280.8" width="193.5" height="157.5" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="533.3" y="359.6" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Double bed</text>
+<rect x="436.5" y="244.8" width="36" height="34.2" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<rect x="436.5" y="441" width="36" height="34.2" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<rect x="436.5" y="148.5" width="49.50000000000001" height="94.5" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="461.3" y="195.7" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" transform="rotate(-90 461.3 195.7)">Wardrobe</text>
+<rect x="751.5" y="306" width="36" height="162" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="769.5" y="387" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" transform="rotate(-90 769.5 387)">TV</text>
+<rect x="504" y="551.7" width="76.5" height="19.8" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="542.3" y="561.6" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >AC</text>
+<rect x="675" y="702" width="45" height="94.5" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="697.5" y="749.3" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" transform="rotate(-90 697.5 749.3)">Basin</text>
+<polygon points="787.5,760.5 850.5,760.5 850.5,814.5 787.5,769.5" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="787.5" y="819" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Fridge</text>
+<rect x="850.5" y="760.5" width="368.99999999999994" height="54" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="1035" y="787.5" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Cupboards</text>
+<rect x="1165.5" y="814.5" width="54" height="125.99999999999999" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="1192.5" y="877.5" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" transform="rotate(-90 1192.5 877.5)">Cupboards</text>
+<rect x="1186.2" y="1035" width="49.50000000000001" height="36" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="1211" y="1053" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >WC</text>
+<rect x="1057.5" y="1030.5" width="117" height="67.5" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1116" y="1064.3" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Shower</text>
+<rect x="814.5" y="702" width="405" height="45" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="1017" y="724.5" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Water wall</text>
+<rect x="1147.5" y="630" width="49.50000000000001" height="49.50000000000001" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="1172.3" y="654.8" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Chair</text>
+<circle cx="1111.5" cy="625.5" r="27" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="1111.5" y="625.5" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Table</text>
+<rect x="1199.7" y="400.5" width="19.8" height="81" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="1209.6" y="441" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" transform="rotate(-90 1209.6 441)">AC</text>
+<rect x="1084.5" y="54" width="108" height="49.50000000000001" rx="4" fill="#f1e9dd" stroke="#8a7c6c" stroke-width="1.5"/>
+<text x="1138.5" y="78.8" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#5d5145" >Plants</text>
+<text x="184.5" y="508.5" font-size="20" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#2b2622">Living room</text>
+<text x="184.5" y="531" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#6d6257">about 4.1 × 6.3 m</text>
+<text x="594" y="490.5" font-size="20" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#2b2622">Bedroom</text>
+<text x="594" y="513" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#6d6257">about 3.9 × 5.1 m</text>
+<text x="922.5" y="954" font-size="20" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#2b2622">Bathroom</text>
+<text x="922.5" y="976.5" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#6d6257">about 6.1 × 5.7 m</text>
+<text x="1017" y="387" font-size="20" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#2b2622">Water-wall lounge</text>
+<text x="1017" y="409.5" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#6d6257">about 4.5 × 7.2 m</text>
+<text x="127.8" y="715.5" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="#b4561f" font-weight="600">Main door</text>
+<text x="868.5" y="173.7" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="#b4561f" font-weight="600">Lounge door</text>
+</svg>
